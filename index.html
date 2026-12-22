@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pomodoro sayacı</title>
-<meta name="description" content="Türkçe çalışma sayacı: hazır ve özel ritimler, dört saat modeli, üç renk paleti, koyu ve açık tema, 20-20-20 göz molası hatırlatıcısı.">
+<title>Sönüm Timer</title>
+<meta name="description" content="Sönüm Timer, Türkçe çalışma sayacı: hazır ve özel ritimler, dört saat modeli, üç renk paleti, koyu ve açık tema, 20-20-20 göz molası hatırlatıcısı.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <script>
   // Kayıtlı temayı sayfa çizilmeden uygula, açık temada koyu ekran parlamasın
@@ -264,7 +264,7 @@ button:active::after{opacity:.18}
 </div>
 <button id="theme"></button>
 <main>
-  <h1>Pomodoro</h1>
+  <h1>Sönüm Timer</h1>
   <div class="row modes">
     <button id="work" aria-pressed="true">Çalışma</button>
     <button id="short" aria-pressed="false">Kısa Mola</button>
@@ -816,7 +816,7 @@ button:active::after{opacity:.18}
     if ($('dots').children.length !== CYCLE) $('dots').innerHTML = '<i></i>'.repeat(CYCLE);
     const filled = done % CYCLE || (done && mode !== 'work' ? CYCLE : 0);
     [...$('dots').children].forEach((dot, i) => dot.classList.toggle('on', i < filled));
-    document.title = running ? `${text} ${name}` : 'Pomodoro sayacı';
+    document.title = running ? `${text} ${name}` : 'Sönüm Timer';
 
     // Çubuklar 12 yönünden başlayıp saat yönünde, saniye saniye söner
     if ($('ticks').children.length !== MINUTES[mode]) drawBars();

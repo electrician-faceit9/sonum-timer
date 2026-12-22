@@ -1,4 +1,4 @@
-# sonum-timer
+# Sönüm Timer
 
 Çalışırken zamanı bilinçli kullanmak isteyenler için sayaç uygulaması
 

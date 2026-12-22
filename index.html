@@ -156,7 +156,7 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 #dots .on{background:var(--text-muted)}
 /* Hazır ritimler ve göz molası: tek küçük buton, basınca yerinde hap şeklinde açılır */
 .presets{--slide:cubic-bezier(.22,1,.36,1);position:relative;height:32px;transition:opacity .5s,visibility .5s}
-.presets button{min-height:32px;padding:0 clamp(7px,3.4vw,12px);font-size:13px;border-width:1px;white-space:nowrap}
+.presets button,.extras button{min-height:32px;padding:0 clamp(7px,3.4vw,12px);font-size:13px;border-width:1px;white-space:nowrap}
 #preset-toggle{display:flex;align-items:center;gap:6px;color:var(--text-muted);transition:opacity 220ms ease,visibility 0s,color 250ms ease,border-color 250ms ease,transform 100ms ease}
 #preset-toggle svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .presets[data-open="true"] #preset-toggle{opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
@@ -180,7 +180,17 @@ button::after{content:"";position:absolute;inset:-2px;border-radius:inherit;back
 button:active{transform:scale(.97)}
 button:active::after{opacity:.18}
 #toggle:active::after{opacity:.75}
-.presets button::after{inset:-1px}
+.presets button::after,.extras button::after{inset:-1px}
+/* +5 dk ve Atla: ritim butonunun yerinde; duraklatınca ya da çalışırken fareyle yaklaşınca belirir */
+.foot{display:grid;place-items:center}
+.foot>*{grid-area:1/1}
+.extras{display:flex;gap:8px;visibility:hidden}
+.extras button{color:var(--text-muted);opacity:0;pointer-events:none;transition:opacity 220ms ease .5s,color 250ms ease,border-color 250ms ease,transform 100ms ease}
+.extras button:disabled{cursor:default}
+:is([data-running=true],[data-paused=true]) .extras{visibility:visible}
+[data-paused=true] .extras button,[data-running=true] .extras:has(:focus-visible) button{opacity:1;pointer-events:auto;transition-delay:0s}
+@media (hover:hover){[data-running=true] :is(.dial,.controls,.progress,.foot):hover~.foot .extras button,[data-running=true] .foot:hover .extras button{opacity:1;pointer-events:auto;transition-delay:0s}}
+:is([data-running=true],[data-paused=true]) .extras button:disabled{opacity:.35}
 /* Tema butonu */
 #theme{position:absolute;z-index:10;top:12px;right:12px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .5s,transform 100ms ease}
 #theme svg,#color-toggle svg,#dial-toggle svg,.dial-options svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -232,7 +242,7 @@ button:active::after{opacity:.18}
 .color-options button:active i,.dial-options button:active svg{scale:.9}  /* yer değiştirme transform'u bozulmasın diye içi küçülür */
 /* Sayaç çalışırken: mod ve ritim butonları kaybolur, alttakiler saydamlaşır */
 .modes,.controls{transition:opacity .5s,visibility .5s}
-[data-running=true] :is(.modes,.presets){opacity:0;visibility:hidden}
+[data-running=true] :is(.modes,.presets),[data-paused=true] .presets{opacity:0;visibility:hidden}
 [data-running=true] :is(.controls,#theme,.colors,.dials){opacity:.35}
 [data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),#theme:focus-visible){opacity:1}
 @media (hover:hover){[data-running=true] :is(.controls,#theme,.colors,.dials):hover{opacity:1}}
@@ -312,18 +322,24 @@ button:active::after{opacity:.18}
     <p id="count" aria-live="polite">Tamamlanan pomodoro: 0</p>
     <span id="dots" aria-hidden="true"></span>
   </div>
-  <div class="presets" id="presets" data-open="false">
-    <button id="preset-toggle" type="button" aria-expanded="false" aria-controls="preset-options" title="Çalışma ritmi ve göz molası">
-      <span id="preset-label">25/5</span>
-      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
-    </button>
-    <div class="preset-options" id="preset-options" role="group" aria-label="Çalışma ritmi ve göz molası">
-      <button data-preset="25/5" title="25 dk çalışma · 5 dk kısa · 15 dk uzun mola, 4 turda bir">25/5</button>
-      <button data-preset="50/10" title="50 dk çalışma · 10 dk kısa · 20 dk uzun mola, 2 turda bir">50/10</button>
-      <button data-preset="90/20" title="90 dk çalışma · 20 dk kısa · 30 dk uzun mola, her bloktan sonra uzun mola">90/20</button>
-      <button data-preset="custom" id="custom-btn" title="Özel çalışma ve mola süreleri belirle">Özel</button>
-      <hr>
-      <button id="eye" title="20 dakikada bir 20 sn uzağa bakma hatırlatıcısı">20-20-20</button>
+  <div class="foot">
+    <div class="presets" id="presets" data-open="false">
+      <button id="preset-toggle" type="button" aria-expanded="false" aria-controls="preset-options" title="Çalışma ritmi ve göz molası">
+        <span id="preset-label">25/5</span>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+      </button>
+      <div class="preset-options" id="preset-options" role="group" aria-label="Çalışma ritmi ve göz molası">
+        <button data-preset="25/5" title="25 dk çalışma · 5 dk kısa · 15 dk uzun mola, 4 turda bir">25/5</button>
+        <button data-preset="50/10" title="50 dk çalışma · 10 dk kısa · 20 dk uzun mola, 2 turda bir">50/10</button>
+        <button data-preset="90/20" title="90 dk çalışma · 20 dk kısa · 30 dk uzun mola, her bloktan sonra uzun mola">90/20</button>
+        <button data-preset="custom" id="custom-btn" title="Özel çalışma ve mola süreleri belirle">Özel</button>
+        <hr>
+        <button id="eye" title="20 dakikada bir 20 sn uzağa bakma hatırlatıcısı">20-20-20</button>
+      </div>
+    </div>
+    <div class="extras">
+      <button id="extend" type="button" title="Bu seansı 5 dakika uzat">+5 dk</button>
+      <button id="skip" type="button">Atla</button>
     </div>
   </div>
 </main>
@@ -386,6 +402,8 @@ button:active::after{opacity:.18}
   // --- Durum ---
   let mode = 'work';
   let left = MINUTES.work * 60;  // kalan saniye
+  let bonus = 0;                 // +5 dk ile eklenen süre (sn), mod değişince sıfırlanır
+  const sessionTotal = () => MINUTES[mode] * 60 + bonus;
   let endAt = null;              // bitiş anı (ms); null ise sayaç duruyor
   let done = 0;                  // bugün tamamlanan pomodoro
   let day = today();             // sayının ait olduğu gün
@@ -419,7 +437,7 @@ button:active::after{opacity:.18}
 
   // Her dakika için bir çubuk: altta soluk izi, üstte yanan kısmı
   function drawBars() {
-    const n = MINUTES[mode];
+    const n = sessionTotal() / 60;
     $('ticks').setAttribute('stroke-width', Math.min(5, 220 / n).toFixed(2));  // çok çubukta incelir
     $('ticks').innerHTML = Array.from({ length: n }, (_, i) => {
       const line = `x1="100" y1="${BAR.top}" x2="100" y2="${BAR.top + BAR.length}"`;
@@ -691,7 +709,7 @@ button:active::after{opacity:.18}
 
   // Fizik: hedef tane sayısı ilerlemeyi izler, her tane gerçekten düşüp yığına katılır
   function runSand(progress) {
-    const seconds = MINUTES[mode] * 60, total = sand.total(), unit = sand.R + .5;
+    const seconds = sessionTotal(), total = sand.total(), unit = sand.R + .5;
     const key = mode + ':' + seconds;
     const target = Math.round(progress * total);
     // Mod/süre değişti, sıfırlandı ya da belirgin geri gidildi
@@ -792,7 +810,7 @@ button:active::after{opacity:.18}
 
   function drawDial() {
     const exactLeft = endAt !== null ? Math.max(0, (endAt - Date.now()) / 1000) : left;
-    DRAW[dial]?.(1 - exactLeft / (MINUTES[mode] * 60));
+    DRAW[dial]?.(1 - exactLeft / sessionTotal());
   }
 
   const dialMoves = () => dial in DRAW && !calm.matches
@@ -817,7 +835,7 @@ button:active::after{opacity:.18}
   // Kalan süreyi modun renginde halka olarak çizer; duraklatılınca ortasında iki çizgi belirir
   function drawIcon() {
     if (!topLevel) return;
-    const total = MINUTES[mode] * 60, paused = endAt === null && left < total;
+    const total = sessionTotal(), paused = endAt === null && left < total;
     // --accent değil: arka planda renk geçişi durabilir, bu değişkenler ise hemen son rengi verir
     const name = { work: '--accent-focus', short: '--accent-break', long: '--accent-long' }[mode];
     const color = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -888,15 +906,18 @@ button:active::after{opacity:.18}
 
   // --- Ekranı duruma göre çiz ---
   function render() {
-    const total = MINUTES[mode] * 60;
+    const total = sessionTotal();
     const text = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     const running = endAt !== null;
     const name = NAMES[mode];
     const action = running ? 'Duraklat' : left === total ? 'Başlat' : 'Devam et';
     document.documentElement.dataset.mode = mode;
     document.documentElement.dataset.running = running;
+    document.documentElement.dataset.paused = !running && left < total;
+    $('extend').disabled = total + EXTEND > MAX_TOTAL;
+    $('skip').title = 'Sıradakine geç: ' + NAMES[nextMode()];
     $('time').textContent = text;
-    $('time').classList.toggle('wide', MINUTES[mode] >= 100);
+    $('time').classList.toggle('wide', total >= 6000);
     $('label').textContent = running ? (Date.now() < eyeUntil ? `Uzağa bak · ${EYE.show} sn` : name) : left === total ? 'Hazır' : 'Duraklatıldı';
     $('toggle').textContent = action;
     $('toggle').title = action + ' (Space)';
@@ -915,7 +936,7 @@ button:active::after{opacity:.18}
     document.title = running ? `${text} ${name}` : 'Sönüm Timer';
 
     // Çubuklar 12 yönünden başlayıp saat yönünde, saniye saniye söner
-    if ($('ticks').children.length !== MINUTES[mode]) drawBars();
+    if ($('ticks').children.length !== total / 60) drawBars();
     const passed = (total - left) / 60;  // geçen dakika (30 sn = 0.5)
     document.querySelectorAll('.lit').forEach((bar, i) => {
       const rest = Math.min(1, Math.max(0, 1 - (passed - i)));  // 1 = tam yanıyor, 0 = söndü
@@ -928,14 +949,33 @@ button:active::after{opacity:.18}
 
   function setMode(m) {
     mode = m;
+    bonus = 0;
     left = MINUTES[m] * 60;
     endAt = null;
     lastEyeBlock = eyeUntil = 0;
     render();
   }
 
+  // Çalışma tamamlanmış sayılınca hangi mola gelir; moladan sonra her zaman çalışma
+  const nextMode = (count = done + 1) => mode !== 'work' ? 'work' : count % CYCLE === 0 ? 'long' : 'short';
+
+  // --- +5 dk ve Atla ---
+  const EXTEND = 5 * 60, MAX_TOTAL = 180 * 60;
+  function extend() {
+    if (endAt !== null) {
+      tick();
+      if (endAt === null) return;  // süre tam bu anda bitti
+      endAt += EXTEND * 1000;
+    }
+    bonus += EXTEND;
+    left += EXTEND;
+    render();
+  }
+  // Atlanan çalışma tamamlanmış sayılmaz; sıradaki mod başlatılmayı bekler
+  const skip = () => setMode(nextMode());
+
   // Şu ana kadar dolan 20 dakikalık blok sayısı
-  const eyeBlock = () => Math.floor((MINUTES[mode] * 60 - left) / EYE.every);
+  const eyeBlock = () => Math.floor((sessionTotal() - left) / EYE.every);
 
   function toggle() {
     if (endAt !== null) {
@@ -1056,7 +1096,7 @@ button:active::after{opacity:.18}
         loadDay();
         done++;
         saveDay();
-        setMode(done % CYCLE === 0 ? 'long' : 'short');
+        setMode(nextMode(done));
       } else setMode('work');
       notifyEnd(ended);
     } else {
@@ -1158,6 +1198,8 @@ button:active::after{opacity:.18}
 
   $('toggle').onclick = toggle;
   $('reset').onclick = () => setMode(mode);
+  $('extend').onclick = extend;
+  $('skip').onclick = skip;
   for (const m in MINUTES) $(m).onclick = () => setMode(m);
 
   // --- Ritim ve göz molası butonları ---

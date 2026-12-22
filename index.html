@@ -110,8 +110,21 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Outfit,system
 button{position:relative;transition:transform 100ms ease;font:500 17px/1 Outfit,system-ui,sans-serif;min-height:48px;padding:0 24px;border:2px solid var(--text-muted);border-radius:99px;background:none;color:var(--text);cursor:pointer}
 button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 16px 24px}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gap);padding:60px 16px 24px}
+:root{--gap:20px}
+@media (max-height:720px){:root{--gap:14px}}  /* kısa pencerede kadrana yer kalsın */
 h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
+/* Odak niyeti: tek satır; sayaç çalışırken silik bir alt başlığa dönüşür */
+.intent{position:relative;width:min(100%,340px);height:36px;margin-top:-10px;transition:transform .5s,opacity .5s,visibility .5s}
+.intent input{width:100%;height:100%;padding:0 36px;border:1.5px solid transparent;border-radius:99px;background:none;color:var(--text);font:400 16px/1 Outfit,system-ui,sans-serif;text-align:center;text-overflow:ellipsis;transition:background-color 250ms ease,color 250ms ease,border-color 250ms ease}
+.intent input::placeholder{color:var(--text-muted);opacity:1}
+.intent input:focus-visible{outline:none;background:var(--surface);border-color:var(--accent)}
+#intent-clear{position:absolute;top:2px;right:2px;width:32px;min-height:32px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity 220ms ease,visibility 220ms,transform 100ms ease}
+#intent-clear svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.intent:has(input:placeholder-shown) #intent-clear,[data-running=true] #intent-clear{opacity:0;visibility:hidden}
+[data-running=true] .intent{transform:translateY(24px);opacity:.6}
+[data-running=true] .intent:focus-within{opacity:1}
+[data-running=true] .intent:has(input:placeholder-shown):not(:focus-within),[data-running=true]:not([data-mode=work]) .intent{opacity:0;visibility:hidden}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 [aria-pressed]{border-color:transparent;color:var(--text-muted)}
 [aria-pressed=true]{background:var(--surface);border-color:var(--accent);color:var(--text)}
@@ -119,7 +132,7 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 .modes button{min-height:44px;padding:0 clamp(5px,13vw - 34px,18px);font-size:15px;white-space:nowrap;transition:background-color 250ms ease,color 250ms ease,transform 100ms ease}
 #toggle{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 #toggle{min-width:150px;transition:transform 100ms ease,color 300ms ease}
-.dial{position:relative;width:min(84vw,400px,100vh - 386px);min-width:200px;aspect-ratio:1;container-type:inline-size}
+.dial{position:relative;width:min(84vw,400px,100vh - 292px - 7*var(--gap));min-width:200px;aspect-ratio:1;container-type:inline-size}
 .dial .face{fill:var(--surface)}
 /* Yalnızca seçili saat modeli görünür */
 #ticks,#ring,#hand,#sand{display:none}
@@ -265,6 +278,10 @@ button:active::after{opacity:.18}
 <button id="theme"></button>
 <main>
   <h1>Sönüm Timer</h1>
+  <div class="intent">
+    <input id="intent" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Şu an neye odaklanıyorsun?" aria-label="Bu seansın odağı">
+    <button id="intent-clear" type="button" title="Odağı temizle" aria-label="Odağı temizle"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
+  </div>
   <div class="row modes">
     <button id="work" aria-pressed="true">Çalışma</button>
     <button id="short" aria-pressed="false">Kısa Mola</button>
@@ -1218,6 +1235,19 @@ button:active::after{opacity:.18}
   modal.onpointerdown = e => pressedOutside = e.target === modal;
   modal.onclick = e => { if (pressedOutside && e.target === modal) closeCustom(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCustom(); });
+
+  // --- Odak niyeti ---
+  const intent = $('intent');
+  function saveIntent() {
+    intent.title = intent.value;  // uzun metin kısalırsa tamamı ipucunda
+    try { localStorage.setItem('pomodoro-intent', intent.value); } catch {}
+  }
+  try { intent.value = localStorage.getItem('pomodoro-intent') || ''; } catch {}
+  intent.title = intent.value;
+  intent.oninput = saveIntent;
+  // Enter ve Escape yazmayı bitirir; ardından Space sayacı başlatabilir
+  intent.onkeydown = e => { if (!e.isComposing && (e.key === 'Enter' || e.key === 'Escape')) intent.blur(); };
+  $('intent-clear').onclick = () => { intent.value = ''; saveIntent(); intent.focus(); };
 
   // --- Klavye kısayolları ---
   // Space her zaman sayacı yönetir; odaktaki butona Enter ile basılır

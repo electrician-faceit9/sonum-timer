@@ -15,6 +15,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 ## Özellikler
 
 - **Ritimler:** 25/5, 50/10, 90/20 ve kendi sürelerini girebildiğin Özel ritim
+- **Odak niyeti:** seansa tek satırlık bir hedef yaz; sayaç çalışırken silik bir başlık olarak kalır
 - **Dört saat modeli:** her dakikası sönen çubuklar, kısalan çember, tek ibre ve kum saati
 - **Kum saati:** 12.096 tanelik hücresel otomata; taneler düşer, yuvarlanır, arada kalan boşluklar zamanla sıkışır
 - **Üç renk paleti:** arduvaz mavisi, mat kiremit, pastel sarı. Mola renkleri seçilen palete uyar
@@ -37,7 +38,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 
 ## Kayıtlar
 
-Tercihler ve günlük sayı yalnızca tarayıcının `localStorage` alanında tutulur, hiçbir yere gönderilmez.
+Tercihler, günlük sayı ve odak niyeti yalnızca tarayıcının `localStorage` alanında tutulur, hiçbir yere gönderilmez.
 
 ## Bilinen eksikler
 

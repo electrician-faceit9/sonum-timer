@@ -790,6 +790,85 @@ button:active::after{opacity:.18}
     });
   }
 
+  // --- Sekme ikonu, bildirim ve ekranı açık tutma ---
+  const topLevel = window.self === window.top;  // önizleme çerçevesinde sekme ikonu ve bildirim yok
+  const iconCanvas = document.createElement('canvas');
+  const iconLink = document.createElement('link');
+  iconLink.rel = 'icon';
+  let iconKey = '';
+
+  // Kalan süreyi modun renginde halka olarak çizer; duraklatılınca ortasında iki çizgi belirir
+  function drawIcon() {
+    if (!topLevel) return;
+    const total = MINUTES[mode] * 60, paused = endAt === null && left < total;
+    // --accent değil: arka planda renk geçişi durabilir, bu değişkenler ise hemen son rengi verir
+    const name = { work: '--accent-focus', short: '--accent-break', long: '--accent-long' }[mode];
+    const color = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const steps = Math.ceil(left / total * 60);  // 60 adım: ikon her saniye boşuna yenilenmesin
+    const key = [color, steps, paused].join();
+    if (key === iconKey) return;
+    iconKey = key;
+    iconCanvas.width = iconCanvas.height = 64;
+    const c = iconCanvas.getContext('2d');
+    c.strokeStyle = c.fillStyle = color;
+    c.lineWidth = 12;
+    c.globalAlpha = .25;
+    c.beginPath();
+    c.arc(32, 32, 25, 0, 7);
+    c.stroke();
+    c.globalAlpha = 1;
+    c.beginPath();
+    // Çember modeli gibi: 12 yönünden başlayıp saat yönünde kısalır
+    c.arc(32, 32, 25, (1 - steps / 60) * 2 * Math.PI - Math.PI / 2, 1.5 * Math.PI);
+    c.stroke();
+    if (paused) { c.fillRect(23, 22, 6, 20); c.fillRect(35, 22, 6, 20); }
+    iconLink.href = iconCanvas.toDataURL();
+    if (!iconLink.isConnected) document.head.append(iconLink);
+  }
+
+  // İzin ilk Başlat'ta, yalnızca bilgisayarda ve bir kez istenir (telefon tarayıcıları bu yolu desteklemez)
+  function askNotify() {
+    if (!topLevel || !('Notification' in window) || Notification.permission !== 'default') return;
+    if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    try {
+      if (localStorage.getItem('pomodoro-notify-asked')) return;
+      localStorage.setItem('pomodoro-notify-asked', '1');
+      Notification.requestPermission()?.catch(() => {});
+    } catch {}
+  }
+
+  // Sayfaya bakılmıyorsa haber verir; sesi zaten uygulama çaldığı için bildirim sessizdir
+  function notifyEnd(ended) {
+    if (!topLevel || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!document.hidden && document.hasFocus()) return;
+    try {
+      const n = new Notification(NAMES[ended] + ' bitti', {
+        body: `Sırada: ${NAMES[mode]} · ${MINUTES[mode]} dk`,
+        icon: iconCanvas.toDataURL(),
+        tag: 'sonum-timer',
+        silent: true
+      });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch {}
+  }
+
+  // Sayaç çalışırken ekran uykuya geçmesin; sekme gizlenince tarayıcı kilidi kendisi bırakır
+  let wakeLock = null, wakeWanted = false;
+  async function syncWake(retry) {
+    const want = endAt !== null && !document.hidden;
+    if (want === wakeWanted && !retry) return;
+    wakeWanted = want;
+    if (!want) { wakeLock?.release().catch(() => {}); wakeLock = null; return; }
+    if (wakeLock && !wakeLock.released) return;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      // İzin gelene kadar sayaç durduysa ya da başka bir kilit alındıysa bunu bırak
+      if (!wakeWanted || (wakeLock && !wakeLock.released)) lock.release().catch(() => {});
+      else wakeLock = lock;
+    } catch {}  // desteklenmiyor ya da pil tasarrufu izin vermiyor: sayaç normal sürer
+  }
+  document.addEventListener('visibilitychange', () => syncWake(true));
+
   // --- Ekranı duruma göre çiz ---
   function render() {
     const total = MINUTES[mode] * 60;
@@ -826,6 +905,8 @@ button:active::after{opacity:.18}
       bar.setAttribute('y2', BAR.top + BAR.length * rest);
     });
     syncDial();
+    drawIcon();
+    syncWake();
   }
 
   function setMode(m) {
@@ -853,6 +934,7 @@ button:active::after{opacity:.18}
       setPresetOpen(false);
       lastEyeBlock = eyeBlock();  // geçmiş bloklar için devam ederken yeniden hatırlatma
       play(SOUNDS[mode].start);
+      askNotify();
     }
     render();
   }
@@ -951,6 +1033,7 @@ button:active::after{opacity:.18}
     if (endAt === null) return;
     left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     if (left === 0) {
+      const ended = mode;
       play(SOUNDS[mode].end);  // mod değişmeden: biten modun kapanışı
       if (mode === 'work') {
         loadDay();
@@ -958,6 +1041,7 @@ button:active::after{opacity:.18}
         saveDay();
         setMode(done % CYCLE === 0 ? 'long' : 'short');
       } else setMode('work');
+      notifyEnd(ended);
     } else {
       // 20-20-20: sayaç durmadan hatırlat; son dakikada mola zaten geliyor
       if (eyeOn && mode === 'work' && eyeBlock() > lastEyeBlock && left > 60) {
@@ -986,6 +1070,7 @@ button:active::after{opacity:.18}
     $('theme').title = name;
     $('theme').setAttribute('aria-label', name);
     syncDial();
+    drawIcon();
   }
 
   $('theme').onclick = () => {
@@ -1023,6 +1108,7 @@ button:active::after{opacity:.18}
     colorButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.color === color));
     colorToggle.title = 'Odak rengi: ' + COLOR_NAMES[color];
     syncDial();
+    drawIcon();
   }
   colorButtons.forEach(b => b.onclick = () => {
     setColor(b.dataset.color);
@@ -1156,6 +1242,12 @@ button:active::after{opacity:.18}
   document.addEventListener('click', e => { if (e.detail > 0) e.target.closest('button')?.blur(); });
 
   setInterval(tick, 250);
+  // Tarayıcılar arka plandaki sekmenin zamanlayıcısını dakikada bire kadar yavaşlatır.
+  // Worker yavaşlatılmaz: bitiş sesi, bildirim ve sekme ikonu gecikmesin
+  try {
+    const source = new Blob(['setInterval(() => postMessage(0), 500)'], { type: 'text/javascript' });
+    new Worker(URL.createObjectURL(source)).onmessage = () => { if (document.hidden) tick(); };
+  } catch {}
 
   loadDay();
   render();

@@ -22,6 +22,9 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
 - **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
+- **Sekme ikonu:** kalan süreyi geçerli modun renginde halka olarak gösterir
+- **Masaüstü bildirimi:** sayfaya bakmıyorken süre biterse haber verir. İzin ilk Başlat'ta istenir
+- **Ekran açık kalır:** sayaç çalışırken ekranın uykuya geçmesini önler (tarayıcı destekliyorsa)
 - Sistemdeki hareket azaltma tercihine uyar
 
 ## Kısayollar

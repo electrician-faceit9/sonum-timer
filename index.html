@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro sayacı</title>
+<meta name="description" content="Türkçe çalışma sayacı: hazır ve özel ritimler, dört saat modeli, üç renk paleti, koyu ve açık tema, 20-20-20 göz molası hatırlatıcısı.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<script>
+  // Kayıtlı temayı sayfa çizilmeden uygula, açık temada koyu ekran parlamasın
+  try { document.documentElement.dataset.theme = localStorage.getItem('pomodoro-theme') === 'light' ? 'light' : 'dark'; } catch {}
+</script>
+<style>
+/* === Renk sistemi: koyu tema varsayılan, açık tema data-theme="light" ile === */
+/* Vurgu rengi tür olarak tanımlı, böylece tarayıcı onu yumuşakça geçirebilir */
+@property --accent{syntax:"<color>";inherits:true;initial-value:#E06D4F}
+:root{
+  color-scheme:dark;
+  --bg:#121417;                 /* arka plan */
+  --surface:#1C2026;            /* kart / yüzey */
+  --text:#EDEDED;               /* ana metin */
+  --text-muted:#8A9099;         /* ikincil metin */
+  --slate:#5B8291;              /* Sakin Odak: arduvaz mavisi */
+  --slate-hover:#6E97A7;
+  --terra:#E06D4F;              /* Hızlı Sprint: mat kiremit */
+  --terra-hover:#E88267;
+  --accent-break:#5E9E75;       /* arduvaz kısa mola: adaçayı */
+  --accent-break-hover:#6FB388;
+  --accent-long:#397852;        /* arduvaz uzun mola: koyu çam yeşili */
+  --accent-long-hover:#3E8058;
+  --mustard:#D4A853;            /* kiremit kısa mola: yumuşak hardal */
+  --mustard-hover:#DFB86B;
+  --ochre:#8F682B;              /* kiremit uzun mola: koyu kehribar */
+  --ochre-hover:#7B5924;
+  --butter:#EBD98A;             /* Yumuşak Enerji: pastel sarı */
+  --butter-hover:#F2E4A4;
+  --lavender:#B8A3D9;           /* sarı kısa mola: pastel mor */
+  --lavender-hover:#C9B7E6;
+  --plum:#775FA0;               /* sarı uzun mola: koyu erik */
+  --plum-hover:#8870B0;
+  --on-accent:#0B0D10;          /* vurgu üstündeki yazı */
+  --scrim:rgba(0,0,0,.45);      /* kart arkası karartma */
+  --on-accent-long:#FAF9F6;     /* koyu uzun mola rengi üstünde açık yazı */
+  /* Vurgu yalnızca ana butonda, aktif sekmede ve ilerleme çubuklarında kullanılır */
+  --accent-focus:var(--terra);  /* seçili odak vurgusu */
+  --accent-focus-hover:var(--terra-hover);
+  --accent:var(--accent-focus);
+  --accent-hover:var(--accent-focus-hover);
+  transition:--accent 300ms ease;
+}
+/* Açık tema: Sıcak Kâğıt */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F6F4EF;
+  --surface:#EAE6DC;
+  --text:#1E1D1B;
+  --text-muted:#69645D;
+  --slate:#3F5D6B;
+  --slate-hover:#314A56;
+  --terra:#C24E30;
+  --terra-hover:#A63F25;
+  --accent-break:#3E6E4E;
+  --accent-break-hover:#325A40;
+  --accent-long:#244B34;
+  --accent-long-hover:#1B3A28;
+  --mustard:#966E21;            /* antik hardal */
+  --mustard-hover:#7D5B1A;
+  --ochre:#634618;              /* koyu bronz / kehribar */
+  --ochre-hover:#4F3712;
+  --butter:#DDBD48;             /* pastel sarının bir ton koyusu */
+  --butter-hover:#CDAB34;
+  --lavender:#6D5796;           /* lavanta / mor */
+  --lavender-hover:#5B4780;
+  --plum:#4B396E;               /* koyu erik */
+  --plum-hover:#3B2C58;
+  --on-accent:#FFFFFF;
+  --scrim:rgba(30,29,27,.22);
+  --on-accent-long:#FAF9F6;
+}
+/* Kiremit seçiliyken molalar hardal / kehribar. Açık tema bloğundan SONRA gelmeli: özgüllükleri eşit */
+:root[data-focus="terra"]{
+  --accent-break:var(--mustard);
+  --accent-break-hover:var(--mustard-hover);
+  --accent-long:var(--ochre);
+  --accent-long-hover:var(--ochre-hover);
+}
+/* Sarı seçiliyken molalar lavanta / erik */
+:root[data-focus="butter"]{
+  --accent-focus:var(--butter);
+  --accent-focus-hover:var(--butter-hover);
+  --accent-break:var(--lavender);
+  --accent-break-hover:var(--lavender-hover);
+  --accent-long:var(--plum);
+  --accent-long-hover:var(--plum-hover);
+}
+/* Açık temada zemin palete göre kademeli ısınır: arduvaz #F6F4EF (temel) → kiremit → sarı */
+:root[data-theme="light"][data-focus="terra"]{--bg:#F5F1E5;--surface:#FFFDF8}
+/* Kiremit ve sarıda kadran beyaza yakın: ısınan zeminden ayrılsın, çubuklar seçilsin */
+:root[data-theme="light"][data-focus="butter"]{--bg:#F4EDDB;--surface:#FFFCF4}
+/* Açık sarı butonda koyu yazı; mor molalarda beyaz yazı kalır */
+:root[data-theme="light"][data-focus="butter"][data-mode="work"]{--on-accent:#1E1D1B}
+/* Arduvaz seçiliyken molalar yeşil kalır */
+:root[data-focus="slate"]{--accent-focus:var(--slate);--accent-focus-hover:var(--slate-hover)}
+:root[data-mode="short"]{--accent:var(--accent-break);--accent-hover:var(--accent-break-hover)}
+:root[data-mode="long"]{--accent:var(--accent-long);--accent-hover:var(--accent-long-hover);--on-accent:var(--on-accent-long)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body,.dial .face{transition:background-color 250ms ease,color 250ms ease,fill 250ms ease}  /* yumuşak tema geçişi */
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Outfit,system-ui,sans-serif}
+button{position:relative;transition:transform 100ms ease;font:500 17px/1 Outfit,system-ui,sans-serif;min-height:48px;padding:0 24px;border:2px solid var(--text-muted);border-radius:99px;background:none;color:var(--text);cursor:pointer}
+button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 16px 24px}
+h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+[aria-pressed]{border-color:transparent;color:var(--text-muted)}
+[aria-pressed=true]{background:var(--surface);border-color:var(--accent);color:var(--text)}
+.modes{gap:4px}
+.modes button{min-height:44px;padding:0 clamp(5px,13vw - 34px,18px);font-size:15px;white-space:nowrap;transition:background-color 250ms ease,color 250ms ease,transform 100ms ease}
+#toggle{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#toggle{min-width:150px;transition:transform 100ms ease,color 300ms ease}
+.dial{position:relative;width:min(84vw,400px,100vh - 386px);min-width:200px;aspect-ratio:1;container-type:inline-size}
+.dial .face{fill:var(--surface)}
+/* Yalnızca seçili saat modeli görünür */
+#ticks,#ring,#hand,#sand{display:none}
+:root[data-dial="ticks"] #ticks,:root[data-dial="ring"] #ring,:root[data-dial="hand"] #hand{display:inline}
+#ring circle{fill:none;stroke:var(--accent);stroke-width:10}
+:root[data-dial="sand"] #sand{display:block}
+#sand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dial svg{display:block;width:100%}
+:root[data-theme="light"] .dial::before{content:"";position:absolute;inset:1%;border-radius:50%;box-shadow:0 8px 24px rgba(28,25,23,.06)}  /* masa saati derinliği; filter değil, çünkü çember her karede çiziliyor */
+.dial div{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* Kum yazıların arkasına gelince okunur kalsın diye yumuşak hâle */
+:root[data-dial="sand"] .dial div::before{content:"";position:absolute;z-index:-1;inset:29% 11%;border-radius:50%;background:var(--surface);opacity:.82;filter:blur(12px)}
+#time{font-size:22cqi;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+#time.wide{font-size:17.5cqi}  /* 100 dakika ve üstü: üç haneli dakika çubuklara değmesin */
+#label,#count{color:var(--text-muted)}
+#count{margin:0}
+/* Günlük sayaç ve döngü noktaları */
+.progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
+#dots{display:flex;gap:6px}
+#dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-muted)}
+#dots .on{background:var(--text-muted)}
+/* Hazır ritimler ve göz molası: tek küçük buton, basınca yerinde hap şeklinde açılır */
+.presets{--slide:cubic-bezier(.22,1,.36,1);position:relative;height:32px;transition:opacity .5s,visibility .5s}
+.presets button{min-height:32px;padding:0 clamp(7px,3.4vw,12px);font-size:13px;border-width:1px;white-space:nowrap}
+#preset-toggle{display:flex;align-items:center;gap:6px;color:var(--text-muted);transition:opacity 220ms ease,visibility 0s,color 250ms ease,border-color 250ms ease,transform 100ms ease}
+#preset-toggle svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.presets[data-open="true"] #preset-toggle{opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
+/* Kapalı: kapsül ortaya doğru kırpılı, seçenekler merkezde toplu */
+.preset-options{position:absolute;top:50%;left:50%;translate:-50% -50%;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:clamp(1px,1vw - 1px,4px);padding:4px;border-radius:99px;background:var(--surface);clip-path:inset(0 36% round 99px);opacity:0;visibility:hidden;transition:clip-path 320ms var(--slide),opacity 220ms ease,visibility 0s 320ms,background-color 250ms ease}
+.presets[data-open="true"] .preset-options{clip-path:inset(-8px -8px round 99px);opacity:1;visibility:visible;transition:clip-path 320ms var(--slide),opacity 220ms ease,visibility 0s,background-color 250ms ease}
+.preset-options button{padding:0 clamp(4px,3.4vw - 5px,12px);translate:var(--from) 0;transition:translate 320ms var(--slide),background-color 250ms ease,color 250ms ease,border-color 250ms ease,transform 100ms ease}
+.presets[data-open="true"] .preset-options button{translate:0 0}
+.preset-options button:nth-of-type(1){--from:90px}
+.preset-options button:nth-of-type(2){--from:45px}
+.preset-options button:nth-of-type(3){--from:0px}
+.preset-options button:nth-of-type(4){--from:-45px}
+.preset-options button:nth-of-type(5){--from:-95px}
+.preset-options [aria-pressed=true]{background:var(--bg);border-color:var(--text-muted)}
+.preset-options hr{flex:none;width:1px;height:16px;margin:0 clamp(2px,1vw - 1px,4px);border:0;background:var(--text-muted);opacity:.4}
+/* Hover: butonun üstüne hafif bir renk katmanı biner */
+button::after{content:"";position:absolute;inset:-2px;border-radius:inherit;background:currentColor;opacity:0;transition:opacity 150ms ease;pointer-events:none}
+#toggle{isolation:isolate}
+#toggle::after{background:var(--accent-hover);z-index:-1}
+@media (hover:hover){button:hover::after{opacity:.1}#toggle:hover::after{opacity:1}}
+button:active{transform:scale(.97)}
+button:active::after{opacity:.18}
+#toggle:active::after{opacity:.75}
+.presets button::after{inset:-1px}
+/* Tema butonu */
+#theme{position:absolute;z-index:10;top:12px;right:12px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .5s,transform 100ms ease}
+#theme svg,#color-toggle svg,#dial-toggle svg,.dial-options svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Kayan menüler: renk seçici sağa, saat modeli seçici (aynası) sola açılır */
+.colors,.dials{--slide:cubic-bezier(.22,1,.36,1);position:absolute;z-index:10;top:12px;width:44px;height:44px;transition:opacity .5s}
+.colors{left:8px}
+.dials{right:60px}
+:is(.colors,.dials)::before{content:"";position:absolute;top:0;width:44px;height:44px;border-radius:99px;background:var(--surface);opacity:0;pointer-events:none;transition:width 320ms var(--slide),opacity 220ms ease,background-color 250ms ease}
+.colors::before{left:0}
+.dials::before{right:0}
+.colors[data-open="true"]::before{width:180px;opacity:1}
+.dials[data-open="true"]::before{width:224px;opacity:1}
+:is(.colors,.dials) button{width:44px;min-height:44px;padding:0;border-color:transparent;background:none;display:grid;place-items:center}
+#color-toggle,#dial-toggle{position:relative;z-index:2;color:var(--text-muted)}  /* tema ikonuyla aynı renk */
+#color-toggle circle{fill:currentColor;stroke:none}
+/* Seçenek içleri; seçili olanda ince dış halka */
+.colors i{width:16px;height:16px;border-radius:50%;background:var(--dot)}
+.dial-options svg{width:18px;height:18px;border-radius:50%}
+.colors i,.dial-options svg{outline:2px solid transparent;outline-offset:3px;transition:background-color 300ms ease,outline-color 220ms ease,scale 100ms ease}
+:is(.colors [aria-pressed=true] i,.dial-options [aria-pressed=true] svg){outline-color:var(--text)}
+/* Kapalı: seçenekler ana butonun tam altında; görünürlük kayma bitince kapanır */
+:is(.color-options,.dial-options) button{position:absolute;top:0;left:0;z-index:1;transform:translateX(0) scale(.6);opacity:0;pointer-events:none;visibility:hidden;transition:transform 320ms var(--slide) var(--wait),opacity 220ms ease var(--wait),visibility 0s var(--hide)}
+.colors{--hide:400ms}
+.dials{--hide:440ms}
+.color-options button:nth-child(1){--wait:80ms}
+.color-options button:nth-child(2){--wait:40ms}
+.color-options button:nth-child(3){--wait:0ms}
+.dial-options button:nth-child(1){--wait:120ms}
+.dial-options button:nth-child(2){--wait:80ms}
+.dial-options button:nth-child(3){--wait:40ms}
+.dial-options button:nth-child(4){--wait:0ms}
+[data-open="true"] :is(.color-options,.dial-options) button{opacity:1;pointer-events:auto;visibility:visible;transition:transform 320ms var(--slide) var(--wait),opacity 220ms ease var(--wait),visibility 0s}
+.colors[data-open="true"] .color-options button:nth-child(1){--wait:0ms;transform:translateX(46px) scale(1)}
+.colors[data-open="true"] .color-options button:nth-child(2){--wait:40ms;transform:translateX(90px) scale(1)}
+.colors[data-open="true"] .color-options button:nth-child(3){--wait:80ms;transform:translateX(134px) scale(1)}
+.dials[data-open="true"] .dial-options button:nth-child(1){--wait:0ms;transform:translateX(-46px) scale(1)}
+.dials[data-open="true"] .dial-options button:nth-child(2){--wait:40ms;transform:translateX(-90px) scale(1)}
+.dials[data-open="true"] .dial-options button:nth-child(3){--wait:80ms;transform:translateX(-134px) scale(1)}
+.dials[data-open="true"] .dial-options button:nth-child(4){--wait:120ms;transform:translateX(-178px) scale(1)}
+/* Çok dar ekran: dört model palet ikonuna binmeden sığsın */
+@media (max-width:345px){
+  .dials[data-open="true"]::before{width:186px}
+  .dials .dial-options button{left:4px;width:36px}
+  .dials[data-open="true"] .dial-options button:nth-child(1){transform:translateX(-38px) scale(1)}
+  .dials[data-open="true"] .dial-options button:nth-child(2){transform:translateX(-74px) scale(1)}
+  .dials[data-open="true"] .dial-options button:nth-child(3){transform:translateX(-110px) scale(1)}
+  .dials[data-open="true"] .dial-options button:nth-child(4){transform:translateX(-146px) scale(1)}
+}
+.color-options button:active i,.dial-options button:active svg{scale:.9}  /* yer değiştirme transform'u bozulmasın diye içi küçülür */
+/* Sayaç çalışırken: mod ve ritim butonları kaybolur, alttakiler saydamlaşır */
+.modes,.controls{transition:opacity .5s,visibility .5s}
+[data-running=true] :is(.modes,.presets){opacity:0;visibility:hidden}
+[data-running=true] :is(.controls,#theme,.colors,.dials){opacity:.35}
+[data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),#theme:focus-visible){opacity:1}
+@media (hover:hover){[data-running=true] :is(.controls,#theme,.colors,.dials):hover{opacity:1}}
+/* Özel süre kartı */
+#custom-modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
+#custom-modal[data-open="true"]{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
+#custom-form{width:min(100%,340px);padding:24px;border-radius:24px;background:var(--surface);transform:scale(.96);transition:transform 220ms ease}
+#custom-modal[data-open="true"] #custom-form{transform:scale(1)}
+#custom-form h2{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.2}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-items:end}
+.fields label{font-size:14px;line-height:1.3;color:var(--text-muted)}
+.fields input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1.5px solid transparent;border-radius:12px;background:var(--bg);color:var(--text);font:500 18px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;appearance:textfield}
+.fields input::-webkit-inner-spin-button{appearance:none;margin:0}
+.fields input:focus-visible{outline:none;border-color:var(--accent)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.actions button{min-height:44px;font-size:15px}
+#custom-cancel{padding:0 16px;border-color:transparent;color:var(--text-muted)}
+#custom-apply{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+</head>
+<body>
+<div class="colors" id="colors" data-open="false">
+  <button id="color-toggle" type="button" aria-expanded="false" aria-controls="color-options" title="Odak rengi" aria-label="Odak rengi seç">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5a9.5 9.5 0 1 1 9.5-9.5c0 2.6-2 4-4.3 4h-2.4a1.9 1.9 0 0 0-1.4 3.2c.8.9.3 2.3-1.4 2.3z"/><circle cx="7" cy="12.5" r="1.4"/><circle cx="9.2" cy="7.8" r="1.4"/><circle cx="14.4" cy="7" r="1.4"/><circle cx="17.6" cy="11" r="1.4"/></svg>
+  </button>
+  <div class="color-options" id="color-options" role="group" aria-label="Odak rengi seçenekleri">
+    <button data-color="slate" type="button" title="Sakin Odak (arduvaz mavisi)" aria-label="Sakin Odak, arduvaz mavisi" style="--dot:var(--slate)"><i></i></button>
+    <button data-color="terra" type="button" title="Hızlı Sprint (mat kiremit)" aria-label="Hızlı Sprint, mat kiremit" style="--dot:var(--terra)"><i></i></button>
+    <button data-color="butter" type="button" title="Yumuşak Enerji (pastel sarı)" aria-label="Yumuşak Enerji, pastel sarı" style="--dot:var(--butter)"><i></i></button>
+  </div>
+</div>
+<div class="dials" id="dials" data-open="false">
+  <button id="dial-toggle" type="button" aria-expanded="false" aria-controls="dial-options" title="Saat modeli" aria-label="Saat modeli seç">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>
+  </button>
+  <div class="dial-options" id="dial-options" role="group" aria-label="Saat modelleri">
+    <button data-dial-choice="ticks" type="button" title="Çentikli kadran" aria-label="Çentikli kadran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M5.6 18.4l3.2-3.2M15.2 8.8l3.2-3.2"/></svg></button>
+    <button data-dial-choice="ring" type="button" title="Çember kadran" aria-label="Çember kadran"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="3"/></svg></button>
+    <button data-dial-choice="hand" type="button" title="Tek ibre" aria-label="Tek ibre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12V6.5"/></svg></button>
+    <button data-dial-choice="sand" type="button" title="Kum saati" aria-label="Kum saati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3v3.5c0 2.6 4 3.3 4 5.5s-4 2.9-4 5.5V21M16 3v3.5c0 2.6-4 3.3-4 5.5s4 2.9 4 5.5V21"/></svg></button>
+  </div>
+</div>
+<button id="theme"></button>
+<main>
+  <h1>Pomodoro</h1>
+  <div class="row modes">
+    <button id="work" aria-pressed="true">Çalışma</button>
+    <button id="short" aria-pressed="false">Kısa Mola</button>
+    <button id="long" aria-pressed="false">Uzun Mola</button>
+  </div>
+  <div class="dial">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="face" cx="100" cy="100" r="98"/>
+      <g id="ticks" stroke="var(--accent)"></g>
+      <g id="ring">
+        <circle cx="100" cy="100" r="84" opacity=".16"/>
+        <circle id="ring-lit" cx="100" cy="100" r="84" pathLength="1" stroke-dasharray="1" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+      </g>
+      <g id="hand" fill="none" stroke="var(--text-muted)" stroke-linecap="round">
+        <circle cx="100" cy="100" r="84" stroke-width="1.5" opacity=".22"/>
+        <line x1="100" y1="11" x2="100" y2="17" stroke-width="2" opacity=".45"/>
+        <line id="hand-needle" x1="100" y1="7" x2="100" y2="25" stroke="var(--accent)" stroke-width="5"/>
+      </g>
+    </svg>
+    <canvas id="sand" aria-hidden="true"></canvas>
+    <div><span id="time" role="timer">25:00</span><span id="label">Hazır</span></div>
+  </div>
+  <div class="row controls">
+    <button id="toggle" title="Başlat (Space)" aria-keyshortcuts="Space">Başlat</button>
+    <button id="reset" title="Sıfırla (R)" aria-keyshortcuts="R">Sıfırla</button>
+  </div>
+  <div class="progress">
+    <p id="count" aria-live="polite">Tamamlanan pomodoro: 0</p>
+    <span id="dots" aria-hidden="true"></span>
+  </div>
+  <div class="presets" id="presets" data-open="false">
+    <button id="preset-toggle" type="button" aria-expanded="false" aria-controls="preset-options" title="Çalışma ritmi ve göz molası">
+      <span id="preset-label">25/5</span>
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+    </button>
+    <div class="preset-options" id="preset-options" role="group" aria-label="Çalışma ritmi ve göz molası">
+      <button data-preset="25/5" title="25 dk çalışma · 5 dk kısa · 15 dk uzun mola, 4 turda bir">25/5</button>
+      <button data-preset="50/10" title="50 dk çalışma · 10 dk kısa · 20 dk uzun mola, 2 turda bir">50/10</button>
+      <button data-preset="90/20" title="90 dk çalışma · 20 dk kısa · 30 dk uzun mola, her bloktan sonra uzun mola">90/20</button>
+      <button data-preset="custom" id="custom-btn" title="Özel çalışma ve mola süreleri belirle">Özel</button>
+      <hr>
+      <button id="eye" title="20 dakikada bir 20 sn uzağa bakma hatırlatıcısı">20-20-20</button>
+    </div>
+  </div>
+</main>
+<div id="custom-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+  <form id="custom-form" novalidate>
+    <h2 id="custom-title">Özel ritim</h2>
+    <div class="fields">
+      <label>Çalışma (dk)<input id="custom-work" name="work" type="number" inputmode="numeric" step="1" min="1" max="120" value="40"></label>
+      <label>Kısa Mola (dk)<input id="custom-short" name="short" type="number" inputmode="numeric" step="1" min="1" max="60" value="8"></label>
+      <label>Uzun Mola (dk)<input id="custom-long" name="long" type="number" inputmode="numeric" step="1" min="1" max="60" value="20"></label>
+      <label>Uzun mola aralığı (tur)<input id="custom-cycle" name="cycle" type="number" inputmode="numeric" step="1" min="1" max="8" value="4"></label>
+    </div>
+    <div class="actions">
+      <button id="custom-cancel" type="button">İptal</button>
+      <button id="custom-apply" type="submit">Uygula</button>
+    </div>
+  </form>
+</div>
+<script>
+{
+  // --- Ayarlar ---
+  // cycle: kaç çalışmada bir uzun mola
+  const PRESETS = {
+    '25/5':  { work: 25, short: 5,  long: 15, cycle: 4 },
+    '50/10': { work: 50, short: 10, long: 20, cycle: 2 },
+    '90/20': { work: 90, short: 20, long: 30, cycle: 1 }
+  };
+  const NAMES = { work: 'Çalışma', short: 'Kısa Mola', long: 'Uzun Mola' };
+  const BAR = { top: 8, length: 20 };  // çubuğun yeri ve boyu
+  const EYE = { every: 20 * 60, show: 20 };  // göz molası: aralık ve yazının süresi (sn)
+
+  // --- Özel ritim ---
+  const LIMITS = { work: [1, 120], short: [1, 60], long: [1, 60], cycle: [1, 8] };
+
+  // Tam sayıya yuvarlar ve aralığa sabitler; boş ya da geçersizse yedeği verir
+  function clampInt(value, min, max, fallback) {
+    const n = Math.round(Number(value));
+    if (value === null || String(value).trim() === '' || !Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+  const cleanCustom = (raw, base) => Object.fromEntries(
+    Object.entries(LIMITS).map(([k, [min, max]]) => [k, clampInt(raw?.[k], min, max, base[k])])
+  );
+  let custom = { work: 40, short: 8, long: 20, cycle: 4 };
+  try { custom = cleanCustom(JSON.parse(localStorage.getItem('pomodoro-custom')), custom); } catch {}
+
+  // --- Seçili ritim ---
+  let preset, MINUTES, CYCLE;
+  function loadPreset(id) {
+    preset = id === 'custom' || PRESETS[id] ? id : '25/5';
+    const src = preset === 'custom' ? custom : PRESETS[preset];
+    const { cycle, ...minutes } = src;
+    MINUTES = minutes;
+    CYCLE = cycle;
+  }
+  let savedPreset = null;
+  try { savedPreset = localStorage.getItem('pomodoro-preset'); } catch {}
+  loadPreset(savedPreset);
+
+  // --- Durum ---
+  let mode = 'work';
+  let left = MINUTES.work * 60;  // kalan saniye
+  let endAt = null;              // bitiş anı (ms); null ise sayaç duruyor
+  let done = 0;                  // bugün tamamlanan pomodoro
+  let day = today();             // sayının ait olduğu gün
+  let audio = null;
+  let eyeOn = false;             // 20-20-20 açık mı
+  let lastEyeBlock = 0;          // hatırlatılan son 20 dakikalık blok
+  let eyeUntil = 0;              // "Uzağa bak" yazısının biteceği an (ms)
+  try { eyeOn = localStorage.getItem('pomodoro-eye') === '1'; } catch {}
+
+  const $ = id => document.getElementById(id);
+
+  // --- Günlük sayaç ---
+  // Yerel saate göre YYYY-MM-DD (toISOString UTC verdiği için kullanılmıyor)
+  function today() {
+    const d = new Date();
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  }
+
+  // Gün değiştiyse sıfırla, kayıtta bugüne ait sayı varsa onu al
+  function loadDay() {
+    if (day !== today()) { day = today(); done = 0; }
+    try {
+      const saved = JSON.parse(localStorage.getItem('pomodoro-day'));
+      if (saved?.date === day && Number.isInteger(saved.done)) done = Math.max(done, saved.done);
+    } catch {}
+  }
+
+  function saveDay() {
+    try { localStorage.setItem('pomodoro-day', JSON.stringify({ date: day, done })); } catch {}
+  }
+
+  // Her dakika için bir çubuk: altta soluk izi, üstte yanan kısmı
+  function drawBars() {
+    const n = MINUTES[mode];
+    $('ticks').setAttribute('stroke-width', Math.min(5, 220 / n).toFixed(2));  // çok çubukta incelir
+    $('ticks').innerHTML = Array.from({ length: n }, (_, i) => {
+      const line = `x1="100" y1="${BAR.top}" x2="100" y2="${BAR.top + BAR.length}"`;
+      return `<g transform="rotate(${i * 360 / n} 100 100)"><line ${line} opacity=".2"/><line class="lit" ${line}/></g>`;
+    }).join('');
+  }
+
+  // --- Akıcı modeller: çember, ibre ve kum ---
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let dial = 'ticks';   // seçili saat modeli
+  let dialFrame = 0;    // akıcı çizim döngüsü; 0 ise duruyor
+
+  // Her model 0 (başlangıç) ile 1 (bitiş) arasındaki ilerlemeyi alıp çizer
+  const DRAW = {
+    // 12 yönünden başlayıp saat yönünde kısalır, giderek hafifçe solar
+    ring(progress) {
+      const lit = $('ring-lit');
+      lit.setAttribute('stroke-dashoffset', -progress);  // eksi: baştan, yani saat yönünde kısaltır
+      lit.setAttribute('stroke-opacity', 1 - progress * .35);
+      lit.setAttribute('opacity', progress >= .999 ? 0 : 1);  // yuvarlak uç nokta gibi kalmasın
+    },
+    // Süre boyunca saat yönünde tam bir tur atar
+    hand(progress) {
+      $('hand-needle').setAttribute('transform', `rotate(${progress * 360} 100 100)`);
+    },
+    sand: drawSand
+  };
+
+  // --- Kum modeli: hücresel otomata ---
+  // Her hücre bir kum tanesidir: 0 boş, 1 yerleşmiş, 2 gevşek (altındaki boşluğa köprü kurmuş), 3 duvar
+  function makeSand() {
+    const N = 128, C = 63.5, R = 62, EMPTY = 0, SOLID = 1, LOOSE = 2, WALL = 3;
+    const BRIDGE = .28, SKIP = .9;
+    const grid = new Uint8Array(N * N), shade = new Uint8Array(N * N);
+    const impact = new Float32Array(N);  // sütuna yeni çarpan tanelerin sarsıntısı
+    const touched = new Set();           // yeniden boyanacak hücreler
+    let total = 0, seed = 0, turn = 0, reach = 2, bridge = BRIDGE;
+
+    const rnd = () => {  // mulberry32: sabit tohumla hep aynı dizi
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const isSand = i => grid[i] === SOLID || grid[i] === LOOSE;
+
+    function reset() {
+      seed = 20;
+      total = 0;
+      impact.fill(0);
+      for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) {
+        const inside = (x - C) ** 2 + (y - C) ** 2 <= R * R;
+        grid[i] = inside ? EMPTY : WALL;
+        total += inside;
+        touched.add(i);
+      }
+    }
+
+    function move(from, to, state) {
+      grid[to] = state;
+      shade[to] = shade[from];
+      grid[from] = EMPTY;
+      touched.add(from).add(to);
+    }
+
+    // Taneyi başka taneler tutuyor mu: iki yandan, bir yan + aynı çaprazdan
+    // ya da iki alt omuzdan (kemer). Duvar sayılmaz, cama yapışıp asılı kalmasın
+    const held = i => {
+      const l = isSand(i - 1), rt = isSand(i + 1), dl = isSand(i + N - 1), dr = isSand(i + N + 1);
+      return l && rt || l && dl || rt && dr || dl && dr;
+    };
+
+    // Yuvarlanan tane s yönündeki çapraz yuvaya (to) varır. Yuva iki tane arasındaysa üstünde
+    // sıkışıp kemer kurabilir; önü düzse hızıyla bir hücre öteye geçip ardında çukur bırakabilir
+    function roll(to, s) {
+      if (grid[to + N] === EMPTY) return to;
+      if (isSand(to - 1) && isSand(to + 1)) return rnd() < bridge ? -(to - N) - 10 : to;
+      const over = to + s;
+      if (grid[over] === EMPTY && grid[over - N] === EMPTY && grid[over + N] !== EMPTY && rnd() < SKIP) return over;
+      return to;
+    }
+
+    // Tanenin sıradaki yeri: yeni hücre, -1 durdu, -2 olduğu yerde köprü kurdu,
+    // -10 ve altı: -(hücre) - 10'a geçip köprü kurdu
+    function next(i) {
+      if (grid[i + N] === EMPTY) {
+        const shallow = grid[i + 2 * N] !== EMPTY || grid[i + 3 * N] !== EMPTY;
+        return shallow && held(i) && rnd() < bridge ? -2 : i + N;
+      }
+      const first = rnd() < .5 ? -1 : 1;
+      if (grid[i + first] === EMPTY && grid[i + first + N] === EMPTY) return roll(i + first + N, first);
+      if (grid[i - first] === EMPTY && grid[i - first + N] === EMPTY) return roll(i - first + N, -first);
+      // Yüzeyde akış: en yakın alçak yere doğru kayar. Erişim 2 iken şev yaklaşık 27 derece olur,
+      // sona doğru artar ki tepe düzleşsin ve son taneler kenarlara sığsın
+      let a = grid[i + first] === EMPTY, b = grid[i - first] === EMPTY;
+      for (let d = 2; d <= reach && (a || b); d++) {
+        for (const [open, s] of [[a, first], [b, -first]]) {
+          if (!open) continue;
+          if (grid[i + s * d] !== EMPTY) { if (s === first) a = false; else b = false; }
+          else if (grid[i + s * d + N] === EMPTY) return d === 2 ? roll(i + s * 2 + N, s) : i + s * 2;
+        }
+      }
+      return -1;
+    }
+
+    // Bir fizik adımı: alttan yukarı, her adımda ters yönde tarar ki yığın bir yana yatmasın
+    function sweep() {
+      const right = turn++ % 2 === 0;
+      let moved = 0;
+      for (let y = N - 2; y >= 0; y--) for (let k = 0; k < N; k++) {
+        const i = y * N + (right ? k : N - 1 - k), s = grid[i];
+        if (s === EMPTY || s === WALL) continue;
+        if (s === LOOSE) {
+          if (grid[i + N] !== EMPTY || !held(i)) grid[i] = SOLID;
+          continue;
+        }
+        const to = next(i);
+        if (to === -2) grid[i] = LOOSE;
+        else if (to >= 0) { move(i, to, SOLID); moved++; }
+        else if (to <= -10) { move(i, -to - 10, LOOSE); moved++; }
+      }
+      return moved;
+    }
+
+    // Sıkışma: gevşek tane, üstündeki ağırlık arttıkça daha çabuk çöker; boşluk yukarı kayar
+    // pace yalnızca bu doğal çökmeyi yavaşlatır; sondaki toparlanma (rush) gerçek süreyle işler
+    function compact(dt, progress, pace = 1) {
+      const rush = Math.max(0, progress - .94) * 50;  // sona doğru kalan boşluklar kapansın
+      for (let x = 0; x < N; x++) {
+        let above = 0;
+        for (let i = x; i < N * (N - 1); i += N) {
+          if (!isSand(i)) continue;
+          if (grid[i] === LOOSE && grid[i + N] === EMPTY) {
+            const rate = (above <= 2 ? .015 : above <= 12 ? .04 + above * .03 : .45 + impact[x]) * pace + rush;
+            if (rnd() < 1 - Math.exp(-rate * dt)) {
+              move(i, i + N, grid[i + 2 * N] === EMPTY ? LOOSE : SOLID);
+            }
+          }
+          above++;
+        }
+        impact[x] *= Math.exp(-3 * dt);
+      }
+    }
+
+    // Sütundaki yüzeyin satırı: ilk kum tanesi ya da taban duvarı
+    function top(x) {
+      let y = 0;
+      while (y < N && grid[y * N + x] === WALL) y++;
+      while (y < N && grid[y * N + x] === EMPTY) y++;
+      return y;
+    }
+
+    // Taneyi sütunun yüzeyine bırakır; sütun doluysa en yakın açık sütuna, o da yoksa bir boşluğa
+    function land(x, tone) {
+      let at = -1;
+      for (let d = 0; d < N && at < 0; d++) for (const c of [x - d, x + d]) {
+        if (c <= 0 || c >= N - 1) continue;
+        const i = (top(c) - 1) * N + c;
+        if (at < 0 && grid[i] === EMPTY) at = i;
+      }
+      if (at < 0) at = grid.indexOf(EMPTY);
+      if (at < 0) return -1;
+      grid[at] = SOLID;
+      shade[at] = tone;
+      touched.add(at);
+      for (let c = Math.max(0, x - 2); c <= Math.min(N - 1, x + 2); c++) impact[c] = Math.min(.6, impact[c] + .12);
+      return at;
+    }
+
+    // Sona doğru akış genişler, yeni köprü kurulması azalıp biter ki son taneler taşmadan sığsın
+    const spread = progress => {
+      reach = progress < .8 ? 2 : Math.round(2 + (progress - .8) * 200);
+      bridge = progress < .88 ? BRIDGE : BRIDGE * Math.max(0, 1 - (progress - .88) / .08);
+    };
+
+    // Hızlı yakalama: taneleri tek tek yerine yürütür, arada geçen süre kadar sıkıştırır
+    function catchUp(count, from, secondsPerGrain, pace) {
+      const batch = 80;
+      for (let n = 0; n < count; n++) {
+        const progress = (from + n) / total;
+        spread(progress);
+        let i = land(Math.round(C + (rnd() - .5) * 4), rnd() * 6 | 0);
+        for (let step = 0; i >= 0 && step < 600; step++) {
+          const to = next(i);
+          if (to === -2) grid[i] = LOOSE;
+          if (to <= -10) move(i, -to - 10, LOOSE);
+          if (to < 0) break;
+          move(i, to, SOLID);
+          i = to;
+        }
+        if (n % batch === batch - 1) {
+          compact(batch * secondsPerGrain, progress, pace);
+          sweep();
+          sweep();
+        }
+      }
+      for (let k = 0; k < 200 && sweep(); k++);
+    }
+
+    reset();
+    return { N, C, R, grid, shade, touched, rnd, isSand, reset, sweep, compact, top, land, spread, catchUp, total: () => total };
+  }
+
+  const sand = makeSand();
+  const FACE = .49, PILE = .45;         // kadran ve yığın yarıçapı (canvas genişliğine göre)
+  const FALL = { from: -1.12, speed: 1.4, gravity: 1.8 };  // yığın yarıçapı cinsinden
+  const toneAlpha = tone => .42 + tone * .112;             // 6 ton: .42 – .98
+  const pile = document.createElement('canvas');           // yığının maskesi; rengi çizerken verilir
+  let cellPx = 0;        // yığın canvas'ında bir hücrenin kenarı (tam piksel)
+  let simKey = '';       // mod ve süre değişince yığın baştan başlar
+  let falling = [];      // havadaki taneler
+  let spawned = 0;       // bırakılan toplam tane (yığın + hava)
+  let sandClock = 0;     // son fizik anı (sn); 0 ise dondurulmuş
+  let owedStep = 0, owedCompact = 0;
+
+  // Taneler hücre içinde sabit bir miktar kaymış ve farklı boyda çizilir, ızgara çizgisi görünmesin
+  const SCATTER = Array.from({ length: sand.N * sand.N }, (_, i) => {
+    const hash = k => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+    return { x: .5 + (hash(1) - .5) * .56, y: .5 + (hash(2) - .5) * .56, r: .42 + hash(3) * .2 };
+  });
+
+  // Yığını günceller: az hücre değiştiyse yalnızca o bölge, çoksa hepsi; her seferinde 6 toplu çizim
+  function paintPile(px) {
+    const { N, grid, shade, touched, isSand } = sand;
+    const c = pile.getContext('2d');
+    const all = px !== cellPx || touched.size > 500;
+    if (px !== cellPx) { cellPx = px; pile.width = pile.height = N * px; }
+    if (!all && !touched.size) return;
+    const around = cells => {  // taneler komşu hücreye taştığı için çevreyi de kapsar
+      const out = new Set();
+      for (const i of cells) for (const dy of [-N, 0, N]) for (const dx of [-1, 0, 1]) {
+        const k = i + dy + dx;
+        if (k >= 0 && k < grid.length) out.add(k);
+      }
+      return out;
+    };
+    let cells = grid.keys();
+    c.save();
+    if (all) c.clearRect(0, 0, pile.width, pile.height);
+    else {
+      const region = around(touched);
+      c.beginPath();
+      region.forEach(i => c.rect(i % N * px, Math.floor(i / N) * px, px, px));
+      c.clip();
+      c.clearRect(0, 0, pile.width, pile.height);
+      cells = around(region);
+    }
+    const tones = Array.from({ length: 6 }, () => []);
+    for (const i of cells) if (isSand(i)) tones[shade[i]].push(i);
+    tones.forEach((list, tone) => {
+      c.globalAlpha = toneAlpha(tone);
+      c.beginPath();
+      list.forEach(i => {
+        const g = SCATTER[i], x = (i % N + g.x) * px, y = (Math.floor(i / N) + g.y) * px;
+        c.moveTo(x + px * g.r, y);
+        c.arc(x, y, px * g.r, 0, 7);
+      });
+      c.fill();
+    });
+    c.restore();
+    touched.clear();
+  }
+
+  function clearSand() {
+    sand.reset();
+    falling = [];
+    spawned = sandClock = owedStep = owedCompact = 0;
+  }
+
+  // Fizik: hedef tane sayısı ilerlemeyi izler, her tane gerçekten düşüp yığına katılır
+  function runSand(progress) {
+    const seconds = MINUTES[mode] * 60, total = sand.total(), unit = sand.R + .5;
+    const key = mode + ':' + seconds;
+    const target = Math.round(progress * total);
+    // Mod/süre değişti, sıfırlandı ya da belirgin geri gidildi
+    // (duraklatınca kalan süre tam saniyeye yuvarlanır, o küçük fark sayılmaz)
+    if (key !== simKey || progress <= 0 || target < spawned - Math.max(60, 3 * total / seconds)) {
+      if (key !== simKey || spawned) clearSand();
+      simKey = key;
+    }
+
+    // Boşlukların çökme hızı süreye uyar: uzun bloklarda da üst katman gözenekli kalsın
+    const pace = Math.min(1, 150 / seconds);
+    const running = endAt !== null, missing = target - spawned;
+    // Modele yeni geçildi, sayfa yenilendi ya da sekme arkadaydı: aradaki taneler hızla yerleşir
+    if (missing > 40 || (missing > 0 && (calm.matches || (!spawned && (missing > 8 || !running))))) {
+      sand.catchUp(missing, spawned, seconds / total, pace);
+      spawned = target;
+    }
+    if (!running || calm.matches) { sandClock = 0; return; }  // duraklatıldı: her şey olduğu yerde donar
+
+    const now = performance.now() / 1000;
+    const dt = sandClock ? Math.min(.1, now - sandClock) : 0;
+    sandClock = now;
+    sand.spread(progress);
+
+    // Yeni taneler kadranın dışından, düşerken ve dağınık aralıklarla girer
+    for (; spawned < target; spawned++) falling.push({
+      x: Math.sin(now * .9) * .014 + (sand.rnd() - .5) * .032,
+      y: FALL.from - sand.rnd() * .3,
+      speed: FALL.speed,
+      sway: sand.rnd() * 7,
+      tone: sand.rnd() * 6 | 0
+    });
+    falling = falling.filter(g => {
+      g.speed += FALL.gravity * dt;
+      g.y += g.speed * dt;
+      const column = Math.round(sand.C + g.x * unit);
+      if (g.y * unit + sand.C < sand.top(column) - 1) return true;
+      sand.land(column, g.tone);  // yüzeye değdi: artık ızgaradaki gerçek bir tane
+      return false;
+    });
+
+    // Sabit adım: ekran hızından bağımsız. Kısa sürelerde akış yoğun, yuvarlanma da hızlanır
+    const sweeps = Math.min(6, Math.ceil(total / seconds / 40));
+    for (owedStep += dt; owedStep >= 1 / 60; owedStep -= 1 / 60) {
+      for (let k = 0; k < sweeps; k++) sand.sweep();
+    }
+    owedCompact += dt;
+    if (owedCompact >= .1) { sand.compact(owedCompact, progress, pace); owedCompact = 0; }
+  }
+
+  function drawSand(progress) {
+    const canvas = $('sand');
+    const size = Math.round(canvas.clientWidth * (window.devicePixelRatio || 1));
+    if (!size) return;
+    if (canvas.width !== size) canvas.width = canvas.height = size;
+    runSand(progress);
+
+    const unit = sand.R + .5, cell = size * PILE / unit, mid = size / 2;
+    paintPile(Math.max(3, Math.ceil(cell)));
+    const ctx = canvas.getContext('2d');
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, size, size);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(pile, mid - sand.N / 2 * cell, mid - sand.N / 2 * cell, sand.N * cell, sand.N * cell);
+    // Maskeyi o anki vurgu rengine boya: tema ve palet geçişinde yığın yeniden hesaplanmaz
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (!falling.length) return;
+    // Havadaki taneler kadranın kenarına kadar görünür, en üstte belirerek girer
+    const peak = (sand.top(Math.round(sand.C)) - sand.C) / unit;
+    const fadeEnd = Math.min(-.8, Math.max(-1.05, -1.09 + (peak + 1.09) * .6));
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(mid, mid, size * FACE, 0, 7);
+    ctx.clip();
+    falling.forEach(g => {
+      ctx.globalAlpha = toneAlpha(g.tone) * Math.min(1, Math.max(0, (g.y + 1.09) / (fadeEnd + 1.09)));
+      ctx.beginPath();
+      ctx.arc(mid + (g.x + Math.sin(g.y * 5 + g.sway) * .004) * unit * cell, mid + g.y * unit * cell, cell * .49, 0, 7);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  const sandResize = new ResizeObserver(() => { if (dial === 'sand') drawDial(); });
+  sandResize.observe($('sand'));
+
+  // Vurgu rengi yumuşakça değişirken duran kum da onunla birlikte boyansın
+  let tintUntil = 0;
+  document.documentElement.addEventListener('transitionrun', e => {
+    if (e.propertyName !== '--accent') return;
+    tintUntil = performance.now() + 450;
+    syncDial();
+  });
+
+  function drawDial() {
+    const exactLeft = endAt !== null ? Math.max(0, (endAt - Date.now()) / 1000) : left;
+    DRAW[dial]?.(1 - exactLeft / (MINUTES[mode] * 60));
+  }
+
+  const dialMoves = () => dial in DRAW && !calm.matches
+    && (endAt !== null || (dial === 'sand' && performance.now() < tintUntil));
+
+  // Gerekliyse akıcı döngüyü başlatır; döngü iş bitince kendini durdurur
+  function syncDial() {
+    drawDial();
+    if (!dialFrame && dialMoves()) dialFrame = requestAnimationFrame(function loop() {
+      drawDial();
+      dialFrame = dialMoves() ? requestAnimationFrame(loop) : 0;
+    });
+  }
+
+  // --- Ekranı duruma göre çiz ---
+  function render() {
+    const total = MINUTES[mode] * 60;
+    const text = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    const running = endAt !== null;
+    const name = NAMES[mode];
+    const action = running ? 'Duraklat' : left === total ? 'Başlat' : 'Devam et';
+    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.running = running;
+    $('time').textContent = text;
+    $('time').classList.toggle('wide', MINUTES[mode] >= 100);
+    $('label').textContent = running ? (Date.now() < eyeUntil ? `Uzağa bak · ${EYE.show} sn` : name) : left === total ? 'Hazır' : 'Duraklatıldı';
+    $('toggle').textContent = action;
+    $('toggle').title = action + ' (Space)';
+    for (const m in MINUTES) $(m).setAttribute('aria-pressed', mode === m);
+    $('count').textContent = 'Tamamlanan pomodoro: ' + done;
+    document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', b.dataset.preset === preset));
+    $('eye').setAttribute('aria-pressed', eyeOn);
+    $('preset-label').textContent = (preset === 'custom' ? `Özel · ${MINUTES.work}/${MINUTES.short}` : preset) + (eyeOn ? ' · 20-20-20' : '');
+    $('preset-toggle').setAttribute('aria-label', 'Çalışma ritmi: ' + $('preset-label').textContent);
+    $('custom-btn').title = `Özel: ${custom.work} dk çalışma · ${custom.short} dk kısa · ${custom.long} dk uzun mola, `
+      + (custom.cycle === 1 ? 'her turdan sonra uzun mola' : `${custom.cycle} turda bir`);
+    // Döngü tamamlanınca gelen molada bütün noktalar dolu kalır, yeni çalışmada boşalır
+    if ($('dots').children.length !== CYCLE) $('dots').innerHTML = '<i></i>'.repeat(CYCLE);
+    const filled = done % CYCLE || (done && mode !== 'work' ? CYCLE : 0);
+    [...$('dots').children].forEach((dot, i) => dot.classList.toggle('on', i < filled));
+    document.title = running ? `${text} ${name}` : 'Pomodoro sayacı';
+
+    // Çubuklar 12 yönünden başlayıp saat yönünde, saniye saniye söner
+    if ($('ticks').children.length !== MINUTES[mode]) drawBars();
+    const passed = (total - left) / 60;  // geçen dakika (30 sn = 0.5)
+    document.querySelectorAll('.lit').forEach((bar, i) => {
+      const rest = Math.min(1, Math.max(0, 1 - (passed - i)));  // 1 = tam yanıyor, 0 = söndü
+      bar.setAttribute('y2', BAR.top + BAR.length * rest);
+    });
+    syncDial();
+  }
+
+  function setMode(m) {
+    mode = m;
+    left = MINUTES[m] * 60;
+    endAt = null;
+    lastEyeBlock = eyeUntil = 0;
+    render();
+  }
+
+  // Şu ana kadar dolan 20 dakikalık blok sayısı
+  const eyeBlock = () => Math.floor((MINUTES[mode] * 60 - left) / EYE.every);
+
+  function toggle() {
+    if (endAt !== null) {
+      tick();
+      // Süre tam bu anda bittiyse tick() bitiş sesini çaldı, üstüne duraklatma sesi binmesin
+      if (endAt !== null) play(SOUNDS[mode].pause);
+      endAt = null;
+      lastEyeBlock = eyeUntil = 0;
+    } else {
+      endAt = Date.now() + left * 1000;
+      setColorOpen(false);
+      setDialOpen(false);
+      setPresetOpen(false);
+      lastEyeBlock = eyeBlock();  // geçmiş bloklar için devam ederken yeniden hatırlatma
+      play(SOUNDS[mode].start);
+    }
+    render();
+  }
+
+  // --- Sesler ---
+  // Her modun kendi tınısı var; başlangıç, bitiş ve duraklatma aynı tınıyı paylaşır.
+  // layers: [dalga türü, frekans katı, tepe ses, hangi sönüş süresi]
+  // decay = gövdenin, soft = hafif katmanların sönüşü (sn); level = ses seviyesi çarpanı
+  const family = (layers, sounds) => {
+    for (const k in sounds) sounds[k] = { level: 1, ...sounds[k], layers };
+    return sounds;
+  };
+  const SOUNDS = {
+    // Çalışma: sakin, yumuşak
+    work: family([['sine', 1, .18, 'decay'], ['sine', 2, .03, 'soft']], {
+      start: { notes: [261.63, 329.63, 392, 493.88], gap: .24, attack: .04, decay: 1.9, soft: 1 },    // C4 E4 G4 B4
+      end:   { notes: [493.88, 392, 329.63, 261.63], gap: .26, attack: .04, decay: 2.1, soft: 1.1 },
+      pause: { notes: [392, 329.63], gap: .16, attack: .03, decay: .85, soft: .45, level: .55 }
+    }),
+    // Kısa mola: hafif, parlak, hızlı
+    short: family([['sine', 1, .16, 'decay'], ['triangle', 1, .08, 'decay'], ['sine', 2, .04, 'soft']], {
+      start: { notes: [392, 493.88, 587.33, 783.99], gap: .09, attack: .015, decay: .7, soft: .4 },   // G4 B4 D5 G5
+      end:   { notes: [783.99, 587.33, 493.88, 392], gap: .1, attack: .015, decay: .8, soft: .45 },
+      pause: { notes: [587.33, 493.88], gap: .075, attack: .012, decay: .4, soft: .22, level: .55 }
+    }),
+    // Uzun mola: derin, yayvan
+    long: family([['sine', 1, .16, 'decay'], ['sine', 2, .018, 'soft']], {
+      start: { notes: [174.61, 261.63, 329.63, 440], gap: .48, attack: .16, decay: 3.4, soft: 1.2 },  // F3 C4 E4 A4
+      end:   { notes: [440, 329.63, 261.63, 174.61], gap: .5, attack: .18, decay: 3.6, soft: 1.3 },
+      pause: { notes: [329.63, 261.63], gap: .28, attack: .12, decay: 1.5, soft: .7, level: .55 }
+    })
+  };
+
+  // Göz molası: tek notalık, çok hafif
+  const EYE_SOUND = { notes: [440], gap: 0, attack: .04, decay: .9, soft: .5, level: .35, layers: [['sine', 1, .14, 'decay']] };
+
+  // Ses motorunu kurar, uyuyorsa uyandırır
+  async function wakeAudio() {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') await audio.resume();
+  }
+
+  const FADE = .08;    // önceki sesin kısılma süresi (sn)
+  let playing = null;  // çalan ses: { bus, oscs }
+
+  function fadeOut({ bus, oscs }) {
+    const t = audio.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(bus.gain.value, t);
+    bus.gain.linearRampToValueAtTime(0, t + FADE);
+    oscs.forEach(o => o.stop(t + FADE + .02));  // henüz başlamamış notalar da iptal olur
+  }
+
+  async function play(sound) {
+    const asked = Date.now();
+    try { await wakeAudio(); } catch { return; }
+    if (Date.now() - asked > 1500) return;  // tarayıcı sesi geç açtıysa eski sesi çalma
+
+    // Önceki ses sürüyorsa kıs, yenisi o bitince başlasın
+    if (playing) fadeOut(playing);
+    const now = audio.currentTime + (playing ? FADE : .05);
+    const bus = audio.createGain();
+    bus.gain.value = sound.level;
+    bus.connect(audio.destination);
+    const me = playing = { bus, oscs: [] };
+
+    sound.notes.forEach((freq, i) => {
+      const t = now + i * sound.gap;
+      sound.layers.forEach(([type, ratio, peak, tail]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        const end = t + sound[tail];
+        o.type = type;
+        o.frequency.value = freq * ratio;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + sound.attack);
+        g.gain.exponentialRampToValueAtTime(.0001, end);
+        o.connect(g).connect(bus);
+        o.start(t);
+        o.stop(end + .05);
+        me.oscs.push(o);
+      });
+    });
+
+    // Bütün notalar bitince temizle
+    let alive = me.oscs.length;
+    me.oscs.forEach(o => o.onended = () => {
+      if (--alive) return;
+      bus.disconnect();
+      if (playing === me) playing = null;
+    });
+  }
+
+  // Kalan süre saatten hesaplanır; sekme arka planda yavaşlasa da kaymaz
+  function tick() {
+    if (day !== today()) { loadDay(); render(); }  // gece yarısı geçildi
+    if (endAt === null) return;
+    left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    if (left === 0) {
+      play(SOUNDS[mode].end);  // mod değişmeden: biten modun kapanışı
+      if (mode === 'work') {
+        loadDay();
+        done++;
+        saveDay();
+        setMode(done % CYCLE === 0 ? 'long' : 'short');
+      } else setMode('work');
+    } else {
+      // 20-20-20: sayaç durmadan hatırlat; son dakikada mola zaten geliyor
+      if (eyeOn && mode === 'work' && eyeBlock() > lastEyeBlock && left > 60) {
+        lastEyeBlock = eyeBlock();
+        eyeUntil = Date.now() + EYE.show * 1000;
+        play(EYE_SOUND);
+      }
+      render();
+    }
+  }
+
+  // --- Tema ---
+  // Varsayılan koyu; açık tema yalnızca kullanıcı seçtiyse
+  const root = document.documentElement;
+  const ICONS = {
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  };
+  let theme = 'dark';
+  try { if (localStorage.getItem('pomodoro-theme') === 'light') theme = 'light'; } catch {}
+
+  function applyTheme() {
+    root.dataset.theme = theme;
+    const name = theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç';
+    $('theme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${theme === 'dark' ? ICONS.sun : ICONS.moon}</svg>`;
+    $('theme').title = name;
+    $('theme').setAttribute('aria-label', name);
+    syncDial();
+  }
+
+  $('theme').onclick = () => {
+    // Ekranda görünen temadan yola çık: önizleme ortamı temayı değiştirmiş olsa da tık hep işe yarar
+    theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('pomodoro-theme', theme); } catch {}
+    applyTheme();
+  };
+  applyTheme();
+  addEventListener('load', applyTheme);  // önizleme ortamı yüklenirken temayı ezdiyse geri al
+
+  // --- Odak rengi ---
+  const COLOR_NAMES = { slate: 'Sakin Odak', terra: 'Hızlı Sprint', butter: 'Yumuşak Enerji' };
+  const colorToggle = $('color-toggle');
+  const colorButtons = document.querySelectorAll('[data-color]');
+
+  // Kayan menü: aç/kapa, dışarı tıklama ve Escape. Başka menüye basmak da dışarı tıklamadır,
+  // o yüzden aynı anda yalnızca bir menü açık kalır
+  function slideMenu(box, toggle, options) {
+    const setOpen = open => {
+      // Klavyeyle gezilirken gizlenen seçenekte kalan odak ana butona dönsün
+      if (!open && options.querySelector(':focus-visible')) toggle.focus();
+      box.dataset.open = open;
+      toggle.setAttribute('aria-expanded', open);
+    };
+    toggle.onclick = () => setOpen(box.dataset.open !== 'true');
+    document.addEventListener('click', e => { if (!box.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+    return setOpen;
+  }
+  const setColorOpen = slideMenu($('colors'), colorToggle, $('color-options'));
+
+  function setColor(color) {
+    root.dataset.focus = color;
+    colorButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.color === color));
+    colorToggle.title = 'Odak rengi: ' + COLOR_NAMES[color];
+    syncDial();
+  }
+  colorButtons.forEach(b => b.onclick = () => {
+    setColor(b.dataset.color);
+    try { localStorage.setItem('pomodoro-focus-color', b.dataset.color); } catch {}
+    setColorOpen(false);
+  });
+  let savedColor = null;
+  try { savedColor = localStorage.getItem('pomodoro-focus-color'); } catch {}
+  setColor(COLOR_NAMES[savedColor] ? savedColor : 'terra');
+
+  // --- Saat modeli ---
+  const DIAL_NAMES = { ticks: 'Çentikli', ring: 'Çember', hand: 'Tek ibre', sand: 'Kum saati' };
+  const dialButtons = document.querySelectorAll('[data-dial-choice]');
+  const setDialOpen = slideMenu($('dials'), $('dial-toggle'), $('dial-options'));
+
+  function setDial(name) {
+    dial = root.dataset.dial = name;
+    dialButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.dialChoice === name));
+    $('dial-toggle').title = 'Saat modeli: ' + DIAL_NAMES[name];
+    syncDial();
+  }
+  dialButtons.forEach(b => b.onclick = () => {
+    setDial(b.dataset.dialChoice);
+    try { localStorage.setItem('pomodoro-dial', dial); } catch {}
+    setDialOpen(false);
+  });
+  let savedDial = null;
+  try { savedDial = localStorage.getItem('pomodoro-dial'); } catch {}
+  setDial(DIAL_NAMES[savedDial] ? savedDial : 'ticks');
+
+  $('toggle').onclick = toggle;
+  $('reset').onclick = () => setMode(mode);
+  for (const m in MINUTES) $(m).onclick = () => setMode(m);
+
+  // --- Ritim ve göz molası butonları ---
+  function setPresetOpen(open) {
+    const box = $('presets'), wasOpen = box.dataset.open === 'true';
+    if (open === wasOpen) return;
+    const keyboard = box.querySelector(':focus-visible');
+    box.dataset.open = open;
+    $('preset-toggle').setAttribute('aria-expanded', open);
+    // Klavyeyle gezilirken odak gizlenen butonda kalmasın
+    if (keyboard) (open ? box.querySelector('[data-preset][aria-pressed=true]') : $('preset-toggle')).focus();
+  }
+  $('preset-toggle').onclick = () => setPresetOpen(true);
+  document.addEventListener('click', e => { if (!$('presets').contains(e.target)) setPresetOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setPresetOpen(false); });
+
+  document.querySelectorAll('[data-preset]').forEach(b => b.onclick = e => {
+    setPresetOpen(false);
+    if (b.dataset.preset === 'custom') return openCustom(e.detail === 0);
+    if (b.dataset.preset === preset) return;  // seçili ritme basınca duraklatılmış süre kaybolmasın
+    loadPreset(b.dataset.preset);
+    try { localStorage.setItem('pomodoro-preset', preset); } catch {}
+    setMode(mode);
+  });
+  $('eye').onclick = () => {
+    eyeOn = !eyeOn;
+    try { localStorage.setItem('pomodoro-eye', eyeOn ? '1' : '0'); } catch {}
+    render();
+  };
+
+  // --- Özel süre kartı ---
+  const modal = $('custom-modal');
+  const fields = Object.keys(LIMITS).map(k => $('custom-' + k));
+  const behind = [$('colors'), $('dials'), $('theme'), document.querySelector('main')];
+  let byKeyboard = false;    // klavyeyle açıldıysa kapanınca odak geri döner
+  let pressedOutside = false;
+
+  function openCustom(keyboard) {
+    byKeyboard = keyboard;
+    fields.forEach(f => f.value = custom[f.name]);
+    behind.forEach(el => el.inert = true);  // Tab kartın dışına çıkmasın
+    modal.dataset.open = true;
+    fields[0].focus();
+    fields[0].select();
+  }
+
+  function closeCustom() {
+    if (modal.dataset.open !== 'true') return;
+    modal.dataset.open = false;
+    behind.forEach(el => el.inert = false);
+    if (byKeyboard) $('preset-toggle').focus();
+    else document.activeElement.blur();
+  }
+
+  // Aralık dışı değer alandan çıkınca düzelsin, neyin uygulanacağı görünsün
+  fields.forEach(f => f.onchange = () => f.value = clampInt(f.value, ...LIMITS[f.name], custom[f.name]));
+
+  $('custom-form').onsubmit = e => {
+    e.preventDefault();
+    const next = cleanCustom(Object.fromEntries(fields.map(f => [f.name, f.value])), custom);
+    const same = preset === 'custom' && fields.every(f => next[f.name] === custom[f.name]);
+    custom = next;
+    try {
+      localStorage.setItem('pomodoro-custom', JSON.stringify(custom));
+      localStorage.setItem('pomodoro-preset', 'custom');
+    } catch {}
+    if (!same) {  // hiçbir şey değişmediyse duraklatılmış süre kaybolmasın
+      loadPreset('custom');
+      setMode(mode);
+    }
+    closeCustom();
+  };
+  $('custom-cancel').onclick = closeCustom;
+  // Yalnızca basış da bırakış da dışarıdaysa kapat: alanda yazı seçerken taşan fare kapatmasın
+  modal.onpointerdown = e => pressedOutside = e.target === modal;
+  modal.onclick = e => { if (pressedOutside && e.target === modal) closeCustom(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCustom(); });
+
+  // --- Klavye kısayolları ---
+  // Space her zaman sayacı yönetir; odaktaki butona Enter ile basılır
+  // Özel süre kartı açıkken ya da bir alana yazarken kısayollar susar
+  const plain = e => !e.ctrlKey && !e.metaKey && !e.altKey
+    && modal.dataset.open !== 'true' && !e.target.closest?.('input, textarea, select');
+  document.addEventListener('keydown', e => {
+    if (!plain(e)) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) toggle();
+    } else if (e.key.toLowerCase() === 'r' && !e.repeat) {
+      setMode(mode);
+    }
+  });
+  // Bazı tarayıcılar odaktaki butona tuş bırakılınca basar; çift tetiklenmeyi önler
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && plain(e)) e.preventDefault(); });
+  // Tarayıcı sese ancak tıklama ya da tuşla izin verir; ilk etkileşimde hazırla.
+  // Böylece sayfa sayaç çalışırken yenilense de bitiş sesi duyulur
+  for (const type of ['click', 'keydown']) document.addEventListener(type, () => wakeAudio().catch(() => {}));
+  // Fareyle tıklanan buton odakta kalmasın
+  document.addEventListener('click', e => { if (e.detail > 0) e.target.closest('button')?.blur(); });
+
+  setInterval(tick, 250);
+
+  loadDay();
+  render();
+}
+</script>
+</body>
+</html>

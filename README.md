@@ -1,2 +1,42 @@
 # sonum-timer
+
 Çalışırken zamanı bilinçli kullanmak isteyenler için sayaç uygulaması
+
+**Canlı kullan:** https://electrician-faceit9.github.io/sonum-timer/
+
+![Dört saat modeli: çentikli, çember, tek ibre ve kum saati](docs/saat-modelleri.png)
+
+Tek bir HTML dosyası. Kurulum, hesap ya da sunucu gerektirmez.
+
+## Çalıştırma
+
+Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıda çalıştır. Outfit yazı tipi Google Fonts'tan gelir; internet yoksa sistem yazı tipi kullanılır, uygulama yine çalışır.
+
+## Özellikler
+
+- **Ritimler:** 25/5, 50/10, 90/20 ve kendi sürelerini girebildiğin Özel ritim
+- **Dört saat modeli:** her dakikası sönen çubuklar, kısalan çember, tek ibre ve kum saati
+- **Kum saati:** 12.096 tanelik hücresel otomata; taneler düşer, yuvarlanır, arada kalan boşluklar zamanla sıkışır
+- **Üç renk paleti:** arduvaz mavisi, mat kiremit, pastel sarı. Mola renkleri seçilen palete uyar
+- **Koyu ve açık tema**
+- **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Ses dosyası yok, Web Audio API ile üretilir
+- **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
+- **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
+- Sistemdeki hareket azaltma tercihine uyar
+
+## Kısayollar
+
+| Tuş | İşlev |
+|---|---|
+| `Space` | Başlat / duraklat |
+| `R` | Geçerli modu sıfırla |
+| `Esc` | Açık menüyü ya da kartı kapat |
+
+## Kayıtlar
+
+Tercihler ve günlük sayı yalnızca tarayıcının `localStorage` alanında tutulur, hiçbir yere gönderilmez.
+
+## Bilinen eksikler
+
+- Sayfa yenilenir ya da kapanırsa çalışan sayacın kalan süresi kaybolur
+- Sesi kapatma seçeneği yok

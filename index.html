@@ -184,11 +184,15 @@ button:active::after{opacity:.18}
 /* +5 dk ve Atla: ritim butonunun yerinde; duraklatınca ya da çalışırken fareyle yaklaşınca belirir */
 .foot{display:grid;place-items:center}
 .foot>*{grid-area:1/1}
-.extras{display:flex;gap:8px;visibility:hidden}
+.extras{display:flex;align-items:center;gap:8px;visibility:hidden}
+/* Atla onayı: iki butonun yerini alır, cevaplanana kadar fare uzaklaşsa da kalır */
+.extras[data-ask="false"] .ask,.extras[data-ask="true"]>:not(.ask){display:none}
+#ask-text{font-size:13px;white-space:nowrap}
+#skip-yes{border-color:var(--text-muted);color:var(--text)}
 .extras button{color:var(--text-muted);opacity:0;pointer-events:none;transition:opacity 220ms ease .5s,color 250ms ease,border-color 250ms ease,transform 100ms ease}
 .extras button:disabled{cursor:default}
 :is([data-running=true],[data-paused=true]) .extras{visibility:visible}
-[data-paused=true] .extras button,[data-running=true] .extras:has(:focus-visible) button{opacity:1;pointer-events:auto;transition-delay:0s}
+[data-paused=true] .extras button,.extras[data-ask="true"] button,[data-running=true] .extras:has(:focus-visible) button{opacity:1;pointer-events:auto;transition-delay:0s}
 @media (hover:hover){[data-running=true] :is(.dial,.controls,.progress,.foot):hover~.foot .extras button,[data-running=true] .foot:hover .extras button{opacity:1;pointer-events:auto;transition-delay:0s}}
 :is([data-running=true],[data-paused=true]) .extras button:disabled{opacity:.35}
 /* Tema butonu */
@@ -337,9 +341,12 @@ button:active::after{opacity:.18}
         <button id="eye" title="20 dakikada bir 20 sn uzağa bakma hatırlatıcısı">20-20-20</button>
       </div>
     </div>
-    <div class="extras">
+    <div class="extras" id="extras" data-ask="false">
       <button id="extend" type="button" title="Bu seansı 5 dakika uzat">+5 dk</button>
       <button id="skip" type="button">Atla</button>
+      <span class="ask" id="ask-text">Emin misin?</span>
+      <button class="ask" id="skip-yes" type="button" aria-describedby="ask-text">Evet</button>
+      <button class="ask" id="skip-no" type="button" aria-describedby="ask-text">Hayır</button>
     </div>
   </div>
 </main>
@@ -950,6 +957,7 @@ button:active::after{opacity:.18}
   function setMode(m) {
     mode = m;
     bonus = 0;
+    askSkip(false);
     left = MINUTES[m] * 60;
     endAt = null;
     lastEyeBlock = eyeUntil = 0;
@@ -972,12 +980,26 @@ button:active::after{opacity:.18}
     render();
   }
   // Atlanan çalışma tamamlanmış sayılmaz; sıradaki mod başlatılmayı bekler
-  const skip = () => setMode(nextMode());
+  // Önce aynı yerde "Emin misin?" sorulur; sayaç bu sırada sürer
+  let askedAt = 0;
+  function askSkip(open) {
+    const box = $('extras');
+    if ((box.dataset.ask === 'true') === open) return;
+    const keyboard = box.querySelector(':focus-visible');
+    box.dataset.ask = open;
+    askedAt = performance.now();
+    if (keyboard) $(open ? 'skip-no' : 'skip').focus();
+  }
+  function confirmSkip() {
+    // Atla'ya çift tıklayınca ikinci tık Evet'e denk gelebilir
+    if (performance.now() - askedAt > 350) setMode(nextMode());
+  }
 
   // Şu ana kadar dolan 20 dakikalık blok sayısı
   const eyeBlock = () => Math.floor((sessionTotal() - left) / EYE.every);
 
   function toggle() {
+    askSkip(false);
     if (endAt !== null) {
       tick();
       // Süre tam bu anda bittiyse tick() bitiş sesini çaldı, üstüne duraklatma sesi binmesin
@@ -1199,7 +1221,11 @@ button:active::after{opacity:.18}
   $('toggle').onclick = toggle;
   $('reset').onclick = () => setMode(mode);
   $('extend').onclick = extend;
-  $('skip').onclick = skip;
+  $('skip').onclick = () => askSkip(true);
+  $('skip-yes').onclick = confirmSkip;
+  $('skip-no').onclick = () => askSkip(false);
+  document.addEventListener('click', e => { if (!$('extras').contains(e.target)) askSkip(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') askSkip(false); });
   for (const m in MINUTES) $(m).onclick = () => setMode(m);
 
   // --- Ritim ve göz molası butonları ---

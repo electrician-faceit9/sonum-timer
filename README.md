@@ -23,6 +23,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Koyu ve açık tema**
 - **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
+- **Odak özeti:** "Tamamlanan pomodoro" yazısına tıkla; son 7 ya da 14 günün çubukları, günlük hedef ve seri
 - **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
 - **Sekme ikonu:** kalan süreyi geçerli modun renginde halka olarak gösterir
 - **Masaüstü bildirimi:** sayfaya bakmıyorken süre biterse haber verir. İzin ilk Başlat'ta istenir
@@ -39,7 +40,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 
 ## Kayıtlar
 
-Tercihler, günlük sayı ve odak niyeti yalnızca tarayıcının `localStorage` alanında tutulur, hiçbir yere gönderilmez.
+Tercihler, günlük sayı, odak geçmişi ve odak niyeti yalnızca tarayıcının `localStorage` alanında tutulur, hiçbir yere gönderilmez.
 
 ## Bilinen eksikler
 

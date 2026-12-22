@@ -150,7 +150,7 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 #label,#count{color:var(--text-muted)}
 #count{margin:0}
 /* Günlük sayaç ve döngü noktaları */
-.progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
+.progress{min-height:32px;margin-block:-4px;padding:0 12px;border-color:transparent;font-weight:400;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
 #dots{display:flex;gap:6px}
 #dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-muted)}
 #dots .on{background:var(--text-muted)}
@@ -250,12 +250,13 @@ button:active::after{opacity:.18}
 [data-running=true] :is(.controls,#theme,.colors,.dials){opacity:.35}
 [data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),#theme:focus-visible){opacity:1}
 @media (hover:hover){[data-running=true] :is(.controls,#theme,.colors,.dials):hover{opacity:1}}
-/* Özel süre kartı */
-#custom-modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
-#custom-modal[data-open="true"]{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
-#custom-form{width:min(100%,340px);padding:24px;border-radius:24px;background:var(--surface);transform:scale(.96);transition:transform 220ms ease}
-#custom-modal[data-open="true"] #custom-form{transform:scale(1)}
-#custom-form h2{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.2}
+/* Açılan kartlar: özel süre ve odak özeti */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
+.modal[data-open="true"]{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
+.card{width:min(100%,340px);padding:24px;border-radius:24px;background:var(--surface);transform:scale(.96);transition:transform 220ms ease}
+.modal[data-open="true"] .card{transform:scale(1)}
+.card h2{white-space:nowrap;margin:0;font-size:20px;font-weight:600;line-height:1.2}
+#custom-form h2{margin-bottom:16px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-items:end}
 .fields label{font-size:14px;line-height:1.3;color:var(--text-muted)}
 .fields input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1.5px solid transparent;border-radius:12px;background:var(--bg);color:var(--text);font:500 18px/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;appearance:textfield}
@@ -263,8 +264,33 @@ button:active::after{opacity:.18}
 .fields input:focus-visible{outline:none;border-color:var(--accent)}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .actions button{min-height:44px;font-size:15px}
-#custom-cancel{padding:0 16px;border-color:transparent;color:var(--text-muted)}
+#custom-cancel,#stats-close{padding:0 16px;border-color:transparent;color:var(--text-muted)}
 #custom-apply{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* Odak özeti */
+.stats-head,.goal{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.range{display:flex;gap:2px}
+.range button,.goal button{min-height:32px;padding:0 10px;font-size:13px;border-width:1px;white-space:nowrap}
+.range [aria-pressed=true]{background:var(--bg);border-color:var(--text-muted)}
+.sums{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin:18px 0 0}
+.sums dt,.sums dd{margin:0;font-size:14px;line-height:1.35;color:var(--text-muted)}
+.sums .big{font-size:24px;font-weight:600;line-height:1.25;color:var(--text)}
+.chart{position:relative;height:120px;margin:18px 44px 0 0;border-bottom:1px solid var(--text-muted)}
+#bars{display:flex;height:100%}
+#bars button{flex:1;min-height:0;height:100%;padding:0;border:0;border-radius:4px;transform:none}
+#bars button::after{inset:0}
+#bars i{position:absolute;left:50%;bottom:0;width:min(24px,72%);translate:-50% 0;border-radius:4px 4px 0 0;background:var(--accent-focus)}
+#goal-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--text-muted);pointer-events:none}
+#goal-line span{position:absolute;left:100%;top:0;translate:6px -50%;font-size:13px;line-height:1;color:var(--text-muted)}
+#days{display:flex;margin:6px 44px 0 0;font-size:13px;line-height:1.3;color:var(--text-muted)}
+#days span{flex:1;text-align:center;white-space:nowrap}
+#days .now{color:var(--text);font-weight:600}
+#day-detail{min-height:20px;margin:10px 0 16px;font-size:14px;line-height:20px}
+.goal{padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text-muted) 35%,transparent);font-size:14px}
+.goal div{display:flex;align-items:center;gap:4px}
+.goal output{min-width:76px;white-space:nowrap;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.goal button{flex:none;width:36px;min-height:36px;padding:0;font-size:18px}
+.goal button:disabled{opacity:.35;cursor:default}
+@media (max-width:345px){#stats-modal .card{padding:20px 16px}.chart,#days{margin-right:42px}.stats-head{gap:4px}.range button{padding:0 8px}.goal{font-size:13px;gap:4px}.goal div{gap:0}.goal button{width:32px;min-height:32px}#days{letter-spacing:-.03em}}
 </style>
 </head>
 <body>
@@ -322,10 +348,10 @@ button:active::after{opacity:.18}
     <button id="toggle" title="Başlat (Space)" aria-keyshortcuts="Space">Başlat</button>
     <button id="reset" title="Sıfırla (R)" aria-keyshortcuts="R">Sıfırla</button>
   </div>
-  <div class="progress">
-    <p id="count" aria-live="polite">Tamamlanan pomodoro: 0</p>
+  <button class="progress" id="stats-open" type="button" title="Odak özetini aç" aria-haspopup="dialog">
+    <span id="count" aria-live="polite">Tamamlanan pomodoro: 0</span>
     <span id="dots" aria-hidden="true"></span>
-  </div>
+  </button>
   <div class="foot">
     <div class="presets" id="presets" data-open="false">
       <button id="preset-toggle" type="button" aria-expanded="false" aria-controls="preset-options" title="Çalışma ritmi ve göz molası">
@@ -350,8 +376,8 @@ button:active::after{opacity:.18}
     </div>
   </div>
 </main>
-<div id="custom-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="custom-title">
-  <form id="custom-form" novalidate>
+<div class="modal" id="custom-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+  <form class="card" id="custom-form" novalidate>
     <h2 id="custom-title">Özel ritim</h2>
     <div class="fields">
       <label>Çalışma (dk)<input id="custom-work" name="work" type="number" inputmode="numeric" step="1" min="1" max="120" value="40"></label>
@@ -364,6 +390,36 @@ button:active::after{opacity:.18}
       <button id="custom-apply" type="submit">Uygula</button>
     </div>
   </form>
+</div>
+<div class="modal" id="stats-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+  <div class="card">
+    <div class="stats-head">
+      <h2 id="stats-title">Odak özeti</h2>
+      <div class="range" role="group" aria-label="Gösterilen gün sayısı">
+        <button type="button" data-range="7">7 gün</button>
+        <button type="button" data-range="14">14 gün</button>
+      </div>
+    </div>
+    <dl class="sums">
+      <div><dt>Bugün</dt><dd class="big" id="sum-today"></dd><dd id="sum-goal"></dd></div>
+      <div><dt>Seri</dt><dd class="big" id="sum-streak"></dd><dd>üst üste</dd></div>
+    </dl>
+    <div class="chart">
+      <div id="bars" role="group" aria-label="Günlük odak süreleri"></div>
+      <div id="goal-line"><span>hedef</span></div>
+    </div>
+    <div id="days" aria-hidden="true"></div>
+    <p id="day-detail"></p>
+    <div class="goal">
+      <span>Günlük hedef</span>
+      <div>
+        <button id="goal-less" type="button" aria-label="Hedefi azalt">−</button>
+        <output id="goal-value"></output>
+        <button id="goal-more" type="button" aria-label="Hedefi artır">+</button>
+      </div>
+    </div>
+    <div class="actions"><button id="stats-close" type="button">Kapat</button></div>
+  </div>
 </div>
 <script>
 {
@@ -424,10 +480,10 @@ button:active::after{opacity:.18}
 
   // --- Günlük sayaç ---
   // Yerel saate göre YYYY-MM-DD (toISOString UTC verdiği için kullanılmıyor)
-  function today() {
-    const d = new Date();
+  function dateKey(d) {
     return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   }
+  function today() { return dateKey(new Date()); }
 
   // Gün değiştiyse sıfırla, kayıtta bugüne ait sayı varsa onu al
   function loadDay() {
@@ -440,6 +496,26 @@ button:active::after{opacity:.18}
 
   function saveDay() {
     try { localStorage.setItem('pomodoro-day', JSON.stringify({ date: day, done })); } catch {}
+  }
+
+  // --- Odak geçmişi: { 'YYYY-MM-DD': { m: dakika, n: seans } } ---
+  let past = {};
+  function loadPast() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pomodoro-history')) || {};
+      past = Object.fromEntries(Object.entries(saved).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && v?.m >= 0 && v?.n >= 0));
+    } catch {}
+    // Geçmiş tutulmaya başlamadan önce bugün bitirilen seanslar: süreleri seçili ritimden varsayılır
+    if (!past[day] && done) { past[day] = { m: done * MINUTES.work, n: done }; savePast(); }
+  }
+  function savePast() {
+    const keep = Object.keys(past).sort().slice(-400);  // sınırsız büyümesin
+    try { localStorage.setItem('pomodoro-history', JSON.stringify(Object.fromEntries(keep.map(k => [k, past[k]])))); } catch {}
+  }
+  function addPast(minutes) {
+    const { m = 0, n = 0 } = past[day] || {};
+    past[day] = { m: m + minutes, n: n + 1 };
+    savePast();
   }
 
   // Her dakika için bir çubuk: altta soluk izi, üstte yanan kısmı
@@ -1115,12 +1191,16 @@ button:active::after{opacity:.18}
       const ended = mode;
       play(SOUNDS[mode].end);  // mod değişmeden: biten modun kapanışı
       if (mode === 'work') {
+        const minutes = sessionTotal() / 60;  // uzatılan süre dahil
         loadDay();
+        loadPast();
         done++;
         saveDay();
+        addPast(minutes);
         setMode(nextMode(done));
       } else setMode('work');
       notifyEnd(ended);
+      drawStats();
     } else {
       // 20-20-20: sayaç durmadan hatırlat; son dakikada mola zaten geliyor
       if (eyeOn && mode === 'work' && eyeBlock() > lastEyeBlock && left > 60) {
@@ -1256,28 +1336,38 @@ button:active::after{opacity:.18}
     render();
   };
 
-  // --- Özel süre kartı ---
-  const modal = $('custom-modal');
-  const fields = Object.keys(LIMITS).map(k => $('custom-' + k));
-  const behind = [$('colors'), $('dials'), $('theme'), document.querySelector('main')];
-  let byKeyboard = false;    // klavyeyle açıldıysa kapanınca odak geri döner
-  let pressedOutside = false;
-
-  function openCustom(keyboard) {
-    byKeyboard = keyboard;
-    fields.forEach(f => f.value = custom[f.name]);
-    behind.forEach(el => el.inert = true);  // Tab kartın dışına çıkmasın
-    modal.dataset.open = true;
-    fields[0].focus();
-    fields[0].select();
+  // --- Açılan kartlar ---
+  // Açma, kapama, dışarı tıklama ve Escape; klavyeyle açıldıysa odak açan butona döner
+  function makeCard(modal, opener) {
+    const behind = [$('colors'), $('dials'), $('theme'), document.querySelector('main')];
+    let byKeyboard = false, pressedOutside = false;
+    const open = keyboard => {
+      byKeyboard = keyboard;
+      behind.forEach(el => el.inert = true);  // Tab kartın dışına çıkmasın
+      modal.dataset.open = true;
+    };
+    const close = () => {
+      if (modal.dataset.open !== 'true') return;
+      modal.dataset.open = false;
+      behind.forEach(el => el.inert = false);
+      if (byKeyboard) opener.focus();
+      else document.activeElement.blur();
+    };
+    // Yalnızca basış da bırakış da dışarıdaysa kapat: alanda yazı seçerken taşan fare kapatmasın
+    modal.onpointerdown = e => pressedOutside = e.target === modal;
+    modal.onclick = e => { if (pressedOutside && e.target === modal) close(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    return { open, close };
   }
 
-  function closeCustom() {
-    if (modal.dataset.open !== 'true') return;
-    modal.dataset.open = false;
-    behind.forEach(el => el.inert = false);
-    if (byKeyboard) $('preset-toggle').focus();
-    else document.activeElement.blur();
+  // --- Özel süre kartı ---
+  const customCard = makeCard($('custom-modal'), $('preset-toggle'));
+  const fields = Object.keys(LIMITS).map(k => $('custom-' + k));
+  function openCustom(keyboard) {
+    fields.forEach(f => f.value = custom[f.name]);
+    customCard.open(keyboard);
+    fields[0].focus();
+    fields[0].select();
   }
 
   // Aralık dışı değer alandan çıkınca düzelsin, neyin uygulanacağı görünsün
@@ -1296,13 +1386,88 @@ button:active::after{opacity:.18}
       loadPreset('custom');
       setMode(mode);
     }
-    closeCustom();
+    customCard.close();
   };
-  $('custom-cancel').onclick = closeCustom;
-  // Yalnızca basış da bırakış da dışarıdaysa kapat: alanda yazı seçerken taşan fare kapatmasın
-  modal.onpointerdown = e => pressedOutside = e.target === modal;
-  modal.onclick = e => { if (pressedOutside && e.target === modal) closeCustom(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCustom(); });
+  $('custom-cancel').onclick = customCard.close;
+
+  // --- Odak özeti ---
+  const GOAL = { step: 25, min: 25, max: 600 };  // dakika
+  const WEEKDAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  let goal = 100, range = 7, picked = null;  // picked: ayrıntısı gösterilen gün, null ise bugün
+  try {
+    goal = clampInt(localStorage.getItem('pomodoro-goal'), GOAL.min, GOAL.max, goal);
+    if (localStorage.getItem('pomodoro-range') === '14') range = 14;
+  } catch {}
+
+  const duration = m => {
+    const h = Math.floor(m / 60), rest = Math.round(m % 60);
+    return [h && h + ' sa', (rest || !h) && rest + ' dk'].filter(Boolean).join(' ');
+  };
+  const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+
+  // En az bir seans bitirilen ardışık günler; bugün henüz boşsa seri bozulmuş sayılmaz
+  function streak() {
+    let n = 0;
+    for (let i = past[dateKey(daysAgo(0))]?.n ? 0 : 1; past[dateKey(daysAgo(i))]?.n; i++) n++;
+    return n;
+  }
+
+  function drawStats() {
+    if ($('stats-modal').dataset.open !== 'true') return;
+    const days = Array.from({ length: range }, (_, i) => {
+      const ago = range - 1 - i, date = daysAgo(ago), key = dateKey(date), { m = 0, n = 0 } = past[key] || {};
+      const name = ago === 0 ? 'Bugün' : ago === 1 ? 'Dün' : date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return { key, m, n, ago, date, text: `${name} · ${n ? `${duration(m)} · ${n} seans` : 'odak yok'}` };
+    });
+    const now = days.at(-1), shown = days.find(d => d.key === picked) || now;
+    const top = Math.max(goal, ...days.map(d => d.m)) * 1.06;
+    $('sum-today').textContent = duration(now.m);
+    $('sum-goal').textContent = now.m >= goal ? 'hedef tamam' : `hedef: %${Math.floor(now.m / goal * 100)}`;
+    $('sum-streak').textContent = streak() + ' gün';
+    // Çubuklar bir kez kurulur, sonra güncellenir: üzerinde gezerken odak ve hover kaybolmasın
+    if ($('bars').children.length !== range) {
+      $('bars').innerHTML = '<button type="button"><i></i></button>'.repeat(range);
+      $('days').innerHTML = '<span></span>'.repeat(range);
+    }
+    days.forEach((d, i) => {
+      const bar = $('bars').children[i], label = $('days').children[i];
+      bar.setAttribute('aria-label', d.text);
+      bar.firstChild.style.height = d.m ? `max(3px, ${d.m / top * 100}%)` : '0';
+      bar.onmouseenter = bar.onfocus = bar.onclick = () => { picked = d.key; $('day-detail').textContent = d.text; };
+      label.textContent = range === 7 ? WEEKDAYS[d.date.getDay()] : d.ago % 2 ? '' : d.date.getDate();  // 14 günde birer atlar
+      label.classList.toggle('now', d.ago === 0);
+    });
+    $('goal-line').style.bottom = goal / top * 100 + '%';
+    $('day-detail').textContent = shown.text;
+    $('goal-value').textContent = duration(goal);
+    $('goal-less').disabled = goal <= GOAL.min;
+    $('goal-more').disabled = goal >= GOAL.max;
+    document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.range === range));
+  }
+
+  const statsCard = makeCard($('stats-modal'), $('stats-open'));
+  $('stats-open').onclick = e => {
+    loadPast();
+    picked = null;
+    statsCard.open(e.detail === 0);
+    drawStats();
+    $('stats-close').focus({ focusVisible: e.detail === 0 });
+  };
+  $('stats-close').onclick = statsCard.close;
+  $('bars').onmouseleave = () => { picked = null; drawStats(); };
+  document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => {
+    range = +b.dataset.range;
+    picked = null;
+    try { localStorage.setItem('pomodoro-range', range); } catch {}
+    drawStats();
+  });
+  const changeGoal = by => {
+    goal = clampInt(goal + by, GOAL.min, GOAL.max, goal);
+    try { localStorage.setItem('pomodoro-goal', goal); } catch {}
+    drawStats();
+  };
+  $('goal-less').onclick = () => changeGoal(-GOAL.step);
+  $('goal-more').onclick = () => changeGoal(GOAL.step);
 
   // --- Odak niyeti ---
   const intent = $('intent');
@@ -1319,9 +1484,9 @@ button:active::after{opacity:.18}
 
   // --- Klavye kısayolları ---
   // Space her zaman sayacı yönetir; odaktaki butona Enter ile basılır
-  // Özel süre kartı açıkken ya da bir alana yazarken kısayollar susar
+  // Bir kart açıkken ya da bir alana yazarken kısayollar susar
   const plain = e => !e.ctrlKey && !e.metaKey && !e.altKey
-    && modal.dataset.open !== 'true' && !e.target.closest?.('input, textarea, select');
+    && !document.querySelector('.modal[data-open="true"]') && !e.target.closest?.('input, textarea, select');
   document.addEventListener('keydown', e => {
     if (!plain(e)) return;
     if (e.code === 'Space') {
@@ -1348,6 +1513,7 @@ button:active::after{opacity:.18}
   } catch {}
 
   loadDay();
+  loadPast();
   render();
 }
 </script>

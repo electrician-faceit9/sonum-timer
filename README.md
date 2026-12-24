@@ -21,6 +21,8 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Kum saati:** 12.096 tanelik hücresel otomata; taneler düşer, yuvarlanır, arada kalan boşluklar zamanla sıkışır
 - **Üç renk paleti:** arduvaz mavisi, mat kiremit, pastel sarı. Mola renkleri seçilen palete uyar
 - **Koyu ve açık tema**
+- **Kediler teması:** palet menüsündeki üç renkli daire. Pastel pembe, yeşil ve mavi zeminde altı cins kedi gezer, uyur, zıplar ve yün yumağıyla oynar
+- **Büyücü:** pastel sarı paletin açık temasında ekranın altında dolaşır, asasından büyü gönderir
 - **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Tek tuşla kapanır. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
 - **7 günlük özet:** sol alttaki tik ikonu paneli açar; çubukların boyu o gün çalışılan süreye göre uzar. Bir güne basınca o günün odakları listelenir: yapılanlar yeşil, yapılmayanlar kırmızı. Maddeye basarak işareti değiştirebilirsin

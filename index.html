@@ -299,7 +299,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 /* Gün, basılan çubuğun yerinden yavaşça açılır */
 #day{padding-left:12px;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,60%));transition:clip-path 420ms ease-in,visibility 0s 420ms}
 .glass[data-view="day"] #week{opacity:0;visibility:hidden;transition:opacity 260ms ease,visibility 0s 260ms}
-.glass[data-view="day"] #day{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,60%));transition:clip-path 750ms cubic-bezier(.45,.05,.25,1),visibility 0s}
+.glass[data-view="day"] #day{visibility:inherit;clip-path:circle(150% at var(--x,50%) var(--y,60%));transition:clip-path 750ms cubic-bezier(.45,.05,.25,1),visibility 0s}
 #week-bars{flex:1;display:flex;margin:8px 0 0 -12px}
 #week-bars button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;padding:8px 0 4px;border:0;border-radius:14px;font-size:14px;font-weight:400;line-height:1.25;transform:none}
 #week-bars button::after{inset:0}

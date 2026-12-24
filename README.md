@@ -23,7 +23,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Koyu ve açık tema**
 - **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Tek tuşla kapanır. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
-- **7 günlük özet:** sol alttaki tik ikonu cam bir panel açar; çubukların boyu o gün çalışılan süreye göre uzar. Bir güne basınca o günün odakları listelenir: yapılanlar yeşil, yapılmayanlar kırmızı. Maddeye basarak işareti değiştirebilirsin
+- **7 günlük özet:** sol alttaki tik ikonu paneli açar; çubukların boyu o gün çalışılan süreye göre uzar. Bir güne basınca o günün odakları listelenir: yapılanlar yeşil, yapılmayanlar kırmızı. Maddeye basarak işareti değiştirebilirsin
 - **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
 - **Sekme ikonu:** kalan süreyi geçerli modun renginde halka olarak gösterir
 - **Masaüstü bildirimi:** sayfaya bakmıyorken süre biterse haber verir. İzin ilk Başlat'ta istenir

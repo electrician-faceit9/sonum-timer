@@ -21,7 +21,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Kum saati:** 12.096 tanelik hücresel otomata; taneler düşer, yuvarlanır, arada kalan boşluklar zamanla sıkışır
 - **Üç renk paleti:** arduvaz mavisi, mat kiremit, pastel sarı. Mola renkleri seçilen palete uyar
 - **Koyu ve açık tema**
-- **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Ses dosyası yok, Web Audio API ile üretilir
+- **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Tek tuşla kapanır. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
 - **Odak özeti:** "Tamamlanan pomodoro" yazısına tıkla; son 7 ya da 14 günün çubukları, günlük hedef ve seri
 - **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
@@ -36,6 +36,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 |---|---|
 | `Space` | Başlat / duraklat |
 | `R` | Geçerli modu sıfırla |
+| `M` | Sesi kapat / aç |
 | `Esc` | Açık menüyü ya da kartı kapat |
 
 ## Kayıtlar
@@ -45,4 +46,3 @@ Tercihler, günlük sayı, odak geçmişi ve odak niyeti yalnızca tarayıcını
 ## Bilinen eksikler
 
 - Sayfa yenilenir ya da kapanırsa çalışan sayacın kalan süresi kaybolur
-- Sesi kapatma seçeneği yok

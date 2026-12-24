@@ -197,7 +197,11 @@ button:active::after{opacity:.18}
 :is([data-running=true],[data-paused=true]) .extras button:disabled{opacity:.35}
 /* Tema butonu */
 #theme{position:absolute;z-index:10;top:12px;right:12px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .5s,transform 100ms ease}
-#theme svg,#color-toggle svg,#dial-toggle svg,.dial-options svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#theme svg,#mute svg,#color-toggle svg,#dial-toggle svg,.dial-options svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Ses butonu: saat modeli ikonunun solunda; bir menü üstüne açılınca çekilir */
+#mute{position:absolute;z-index:9;top:12px;right:108px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .3s,transform 100ms ease}
+body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
+@media (max-width:345px){body:has(.colors[data-open="true"]) #mute{opacity:0;pointer-events:none}}
 /* Kayan menüler: renk seçici sağa, saat modeli seçici (aynası) sola açılır */
 .colors,.dials{--slide:cubic-bezier(.22,1,.36,1);position:absolute;z-index:10;top:12px;width:44px;height:44px;transition:opacity .5s}
 .colors{left:8px}
@@ -247,9 +251,9 @@ button:active::after{opacity:.18}
 /* Sayaç çalışırken: mod ve ritim butonları kaybolur, alttakiler saydamlaşır */
 .modes,.controls{transition:opacity .5s,visibility .5s}
 [data-running=true] :is(.modes,.presets),[data-paused=true] .presets{opacity:0;visibility:hidden}
-[data-running=true] :is(.controls,#theme,.colors,.dials){opacity:.35}
-[data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),#theme:focus-visible){opacity:1}
-@media (hover:hover){[data-running=true] :is(.controls,#theme,.colors,.dials):hover{opacity:1}}
+[data-running=true] :is(.controls,#theme,#mute,.colors,.dials){opacity:.35}
+[data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),:is(#theme,#mute):focus-visible){opacity:1}
+@media (hover:hover){[data-running=true] :is(.controls,#theme,#mute,.colors,.dials):hover{opacity:1}}
 /* Açılan kartlar: özel süre ve odak özeti */
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
 .modal[data-open="true"]{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
@@ -315,6 +319,7 @@ button:active::after{opacity:.18}
     <button data-dial-choice="sand" type="button" title="Kum saati" aria-label="Kum saati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3v3.5c0 2.6 4 3.3 4 5.5s-4 2.9-4 5.5V21M16 3v3.5c0 2.6-4 3.3-4 5.5s4 2.9 4 5.5V21"/></svg></button>
   </div>
 </div>
+<button id="mute" type="button" aria-keyshortcuts="M"></button>
 <button id="theme"></button>
 <main>
   <h1>Sönüm Timer</h1>
@@ -735,6 +740,13 @@ button:active::after{opacity:.18}
   let spawned = 0;       // bırakılan toplam tane (yığın + hava)
   let sandClock = 0;     // son fizik anı (sn); 0 ise dondurulmuş
   let owedStep = 0, owedCompact = 0;
+  let catchAll = false;  // sekmeye dönüldü: aradaki bütün taneler düşmeden yerine yerleşsin
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    sandClock = 0;       // gizli geçen süre fiziğe tek adımda eklenmesin
+    catchAll = true;
+    syncDial();
+  });
 
   // Taneler hücre içinde sabit bir miktar kaymış ve farklı boyda çizilir, ızgara çizgisi görünmesin
   const SCATTER = Array.from({ length: sand.N * sand.N }, (_, i) => {
@@ -806,10 +818,11 @@ button:active::after{opacity:.18}
     const pace = Math.min(1, 150 / seconds);
     const running = endAt !== null, missing = target - spawned;
     // Modele yeni geçildi, sayfa yenilendi ya da sekme arkadaydı: aradaki taneler hızla yerleşir
-    if (missing > 40 || (missing > 0 && (calm.matches || (!spawned && (missing > 8 || !running))))) {
+    if (missing > 40 || (missing > 0 && (catchAll || calm.matches || (!spawned && (missing > 8 || !running))))) {
       sand.catchUp(missing, spawned, seconds / total, pace);
       spawned = target;
     }
+    catchAll = false;
     if (!running || calm.matches) { sandClock = 0; return; }  // duraklatıldı: her şey olduğu yerde donar
 
     const now = performance.now() / 1000;
@@ -892,6 +905,7 @@ button:active::after{opacity:.18}
   });
 
   function drawDial() {
+    if (document.hidden) return;  // gizli sekmede çizim ve kum fiziği boşuna çalışmasın
     const exactLeft = endAt !== null ? Math.max(0, (endAt - Date.now()) / 1000) : left;
     DRAW[dial]?.(1 - exactLeft / sessionTotal());
   }
@@ -998,7 +1012,7 @@ button:active::after{opacity:.18}
     document.documentElement.dataset.running = running;
     document.documentElement.dataset.paused = !running && left < total;
     $('extend').disabled = total + EXTEND > MAX_TOTAL;
-    $('skip').title = 'Sıradakine geç: ' + NAMES[nextMode()];
+    $('skip').title = 'Sıradakine geç: ' + NAMES[skipTo()];
     $('time').textContent = text;
     $('time').classList.toggle('wide', total >= 6000);
     $('label').textContent = running ? (Date.now() < eyeUntil ? `Uzağa bak · ${EYE.show} sn` : name) : left === total ? 'Hazır' : 'Duraklatıldı';
@@ -1012,9 +1026,9 @@ button:active::after{opacity:.18}
     $('preset-toggle').setAttribute('aria-label', 'Çalışma ritmi: ' + $('preset-label').textContent);
     $('custom-btn').title = `Özel: ${custom.work} dk çalışma · ${custom.short} dk kısa · ${custom.long} dk uzun mola, `
       + (custom.cycle === 1 ? 'her turdan sonra uzun mola' : `${custom.cycle} turda bir`);
-    // Döngü tamamlanınca gelen molada bütün noktalar dolu kalır, yeni çalışmada boşalır
+    // Döngü tamamlanınca gelen uzun molada bütün noktalar dolu kalır, yeni çalışmada boşalır
     if ($('dots').children.length !== CYCLE) $('dots').innerHTML = '<i></i>'.repeat(CYCLE);
-    const filled = done % CYCLE || (done && mode !== 'work' ? CYCLE : 0);
+    const filled = done % CYCLE || (done && mode === 'long' ? CYCLE : 0);
     [...$('dots').children].forEach((dot, i) => dot.classList.toggle('on', i < filled));
     document.title = running ? `${text} ${name}` : 'Sönüm Timer';
 
@@ -1040,8 +1054,8 @@ button:active::after{opacity:.18}
     render();
   }
 
-  // Çalışma tamamlanmış sayılınca hangi mola gelir; moladan sonra her zaman çalışma
-  const nextMode = (count = done + 1) => mode !== 'work' ? 'work' : count % CYCLE === 0 ? 'long' : 'short';
+  // Atlanınca sıradaki mod. Uzun mola yalnızca tamamlanan seanslarla kazanılır
+  const skipTo = () => mode === 'work' ? 'short' : 'work';
 
   // --- +5 dk ve Atla ---
   const EXTEND = 5 * 60, MAX_TOTAL = 180 * 60;
@@ -1068,7 +1082,7 @@ button:active::after{opacity:.18}
   }
   function confirmSkip() {
     // Atla'ya çift tıklayınca ikinci tık Evet'e denk gelebilir
-    if (performance.now() - askedAt > 350) setMode(nextMode());
+    if (performance.now() - askedAt > 350) setMode(skipTo());
   }
 
   // Şu ana kadar dolan 20 dakikalık blok sayısı
@@ -1143,10 +1157,14 @@ button:active::after{opacity:.18}
     oscs.forEach(o => o.stop(t + FADE + .02));  // henüz başlamamış notalar da iptal olur
   }
 
+  let muted = false;
+  try { muted = localStorage.getItem('pomodoro-muted') === '1'; } catch {}
+
   async function play(sound) {
+    if (muted) return;
     const asked = Date.now();
     try { await wakeAudio(); } catch { return; }
-    if (Date.now() - asked > 1500) return;  // tarayıcı sesi geç açtıysa eski sesi çalma
+    if (muted || Date.now() - asked > 1500) return;  // tarayıcı sesi geç açtıysa eski sesi çalma
 
     // Önceki ses sürüyorsa kıs, yenisi o bitince başlasın
     if (playing) fadeOut(playing);
@@ -1197,7 +1215,7 @@ button:active::after{opacity:.18}
         done++;
         saveDay();
         addPast(minutes);
-        setMode(nextMode(done));
+        setMode(done % CYCLE === 0 ? 'long' : 'short');
       } else setMode('work');
       notifyEnd(ended);
       drawStats();
@@ -1240,6 +1258,25 @@ button:active::after{opacity:.18}
   };
   applyTheme();
   addEventListener('load', applyTheme);  // önizleme ortamı yüklenirken temayı ezdiyse geri al
+
+  // --- Ses açma / kapama ---
+  const SPEAKER = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+  function drawMute() {
+    const name = muted ? 'Sesi aç' : 'Sesi kapat';
+    $('mute').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}${muted
+      ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>'}</svg>`;
+    $('mute').title = name + ' (M)';
+    $('mute').setAttribute('aria-label', name);
+  }
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem('pomodoro-muted', muted ? '1' : '0'); } catch {}
+    drawMute();
+    if (!muted) play(SOUNDS[mode].pause);  // açıldığı duyulsun
+    else if (playing) { fadeOut(playing); playing = null; }
+  }
+  $('mute').onclick = toggleMute;
+  drawMute();
 
   // --- Odak rengi ---
   const COLOR_NAMES = { slate: 'Sakin Odak', terra: 'Hızlı Sprint', butter: 'Yumuşak Enerji' };
@@ -1339,7 +1376,7 @@ button:active::after{opacity:.18}
   // --- Açılan kartlar ---
   // Açma, kapama, dışarı tıklama ve Escape; klavyeyle açıldıysa odak açan butona döner
   function makeCard(modal, opener) {
-    const behind = [$('colors'), $('dials'), $('theme'), document.querySelector('main')];
+    const behind = [$('colors'), $('dials'), $('theme'), $('mute'), document.querySelector('main')];
     let byKeyboard = false, pressedOutside = false;
     const open = keyboard => {
       byKeyboard = keyboard;
@@ -1494,6 +1531,8 @@ button:active::after{opacity:.18}
       if (!e.repeat) toggle();
     } else if (e.key.toLowerCase() === 'r' && !e.repeat) {
       setMode(mode);
+    } else if (e.key.toLowerCase() === 'm' && !e.repeat) {
+      toggleMute();
     }
   });
   // Bazı tarayıcılar odaktaki butona tuş bırakılınca basar; çift tetiklenmeyi önler

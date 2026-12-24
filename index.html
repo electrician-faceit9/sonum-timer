@@ -150,7 +150,7 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 #label,#count{color:var(--text-muted)}
 #count{margin:0}
 /* Günlük sayaç ve döngü noktaları */
-.progress{min-height:32px;margin-block:-4px;padding:0 12px;border-color:transparent;font-weight:400;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
+.progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
 #dots{display:flex;gap:6px}
 #dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-muted)}
 #dots .on{background:var(--text-muted)}
@@ -251,9 +251,9 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 /* Sayaç çalışırken: mod ve ritim butonları kaybolur, alttakiler saydamlaşır */
 .modes,.controls{transition:opacity .5s,visibility .5s}
 [data-running=true] :is(.modes,.presets),[data-paused=true] .presets{opacity:0;visibility:hidden}
-[data-running=true] :is(.controls,#theme,#mute,.colors,.dials){opacity:.35}
-[data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),:is(#theme,#mute):focus-visible){opacity:1}
-@media (hover:hover){[data-running=true] :is(.controls,#theme,#mute,.colors,.dials):hover{opacity:1}}
+[data-running=true] :is(.controls,#theme,#mute,#week-open,.colors,.dials){opacity:.35}
+[data-running=true] :is(:is(.colors,.dials)[data-open="true"],:is(.controls,.colors,.dials):has(:focus-visible),:is(#theme,#mute,#week-open):focus-visible){opacity:1}
+@media (hover:hover){[data-running=true] :is(.controls,#theme,#mute,#week-open,.colors,.dials):hover{opacity:1}}
 /* Açılan kartlar: özel süre ve odak özeti */
 .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}
 .modal[data-open="true"]{opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 0s}
@@ -268,33 +268,51 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 .fields input:focus-visible{outline:none;border-color:var(--accent)}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .actions button{min-height:44px;font-size:15px}
-#custom-cancel,#stats-close{padding:0 16px;border-color:transparent;color:var(--text-muted)}
+#custom-cancel{padding:0 16px;border-color:transparent;color:var(--text-muted)}
 #custom-apply{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-/* Odak özeti */
-.stats-head,.goal{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.range{display:flex;gap:2px}
-.range button,.goal button{min-height:32px;padding:0 10px;font-size:13px;border-width:1px;white-space:nowrap}
-.range [aria-pressed=true]{background:var(--bg);border-color:var(--text-muted)}
-.sums{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin:18px 0 0}
-.sums dt,.sums dd{margin:0;font-size:14px;line-height:1.35;color:var(--text-muted)}
-.sums .big{font-size:24px;font-weight:600;line-height:1.25;color:var(--text)}
-.chart{position:relative;height:120px;margin:18px 44px 0 0;border-bottom:1px solid var(--text-muted)}
-#bars{display:flex;height:100%}
-#bars button{flex:1;min-height:0;height:100%;padding:0;border:0;border-radius:4px;transform:none}
-#bars button::after{inset:0}
-#bars i{position:absolute;left:50%;bottom:0;width:min(24px,72%);translate:-50% 0;border-radius:4px 4px 0 0;background:var(--accent-focus)}
-#goal-line{position:absolute;left:0;right:0;border-top:1.5px dashed var(--text-muted);pointer-events:none}
-#goal-line span{position:absolute;left:100%;top:0;translate:6px -50%;font-size:13px;line-height:1;color:var(--text-muted)}
-#days{display:flex;margin:6px 44px 0 0;font-size:13px;line-height:1.3;color:var(--text-muted)}
-#days span{flex:1;text-align:center;white-space:nowrap}
-#days .now{color:var(--text);font-weight:600}
-#day-detail{min-height:20px;margin:10px 0 16px;font-size:14px;line-height:20px}
-.goal{padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text-muted) 35%,transparent);font-size:14px}
-.goal div{display:flex;align-items:center;gap:4px}
-.goal output{min-width:76px;white-space:nowrap;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
-.goal button{flex:none;width:36px;min-height:36px;padding:0;font-size:18px}
-.goal button:disabled{opacity:.35;cursor:default}
-@media (max-width:345px){#stats-modal .card{padding:20px 16px}.chart,#days{margin-right:42px}.stats-head{gap:4px}.range button{padding:0 8px}.goal{font-size:13px;gap:4px}.goal div{gap:0}.goal button{width:32px;min-height:32px}#days{letter-spacing:-.03em}}
+/* 7 günlük özet: sol alttaki tik, koyu lacivert cam panel açar */
+#week-open{position:fixed;z-index:9;left:8px;bottom:12px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .5s,transform 100ms ease}
+#week-modal{background:rgba(8,12,28,.28)}
+.glass{--ink:#F2F5FF;--soft:#B4BFDD;--leaf:#86D072;--red:#FF938A;--bar:#E8795C;--glass:rgba(13,21,50,.68);
+  position:relative;width:min(100%,440px);height:min(100%,400px);overflow:hidden;border:1px solid rgba(200,215,255,.18);border-radius:28px;color:var(--ink);background:var(--glass);
+  backdrop-filter:blur(9px) saturate(1.3);-webkit-backdrop-filter:blur(9px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(4,8,24,.4);transform:scale(.96);transition:transform 320ms cubic-bezier(.22,1,.36,1)}
+:root[data-theme="light"] .glass{--glass:rgba(13,21,50,.82)}  /* açık zeminde yazılar okunur kalsın */
+:root[data-focus="slate"] .glass{--bar:#7FA9BA}
+:root[data-focus="butter"] .glass{--bar:#EBD98A}
+.modal[data-open="true"] .glass{transform:none}
+.glass header{display:flex;align-items:center;gap:4px;min-height:44px}
+.glass h2{flex:1;margin:0;font-size:20px;font-weight:600;line-height:1.2}
+.glass button{border-color:transparent;color:var(--ink)}
+.glass button:focus-visible{outline-color:var(--ink);outline-offset:-3px}
+.glass header button{flex:none;width:44px;min-height:44px;padding:0;color:var(--soft);display:grid;place-items:center}
+#week-open svg,.glass svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#week,#day{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 12px 20px 24px}
+#week{transition:opacity 260ms ease,visibility 0s}
+/* Gün, basılan çubuğun yerinden yavaşça açılır */
+#day{padding-left:12px;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,60%));transition:clip-path 420ms ease-in,visibility 0s 420ms}
+.glass[data-view="day"] #week{opacity:0;visibility:hidden;transition:opacity 260ms ease,visibility 0s 260ms}
+.glass[data-view="day"] #day{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,60%));transition:clip-path 750ms cubic-bezier(.45,.05,.25,1),visibility 0s}
+#week-bars{flex:1;display:flex;margin:8px 0 0 -12px}
+#week-bars button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;padding:8px 0 4px;border:0;border-radius:14px;font-size:14px;font-weight:400;line-height:1.25;transform:none}
+#week-bars button::after{inset:0}
+#week-bars .time{min-height:35px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+#week-bars .rail{flex:0 1 210px;min-height:0;width:22px;display:flex;align-items:flex-end;order:0}
+#week-bars .rail i{width:100%;min-height:3px;border-radius:7px;background:var(--bar);transition:height 650ms cubic-bezier(.22,1,.36,1)}
+#week-bars .none .rail i{background:rgba(200,215,255,.3)}
+#week-bars .none .time{color:var(--soft)}
+#week-bars .name{margin-top:8px;color:var(--soft)}
+#week-bars .now .name{color:var(--ink);font-weight:600}
+#day h2 small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--soft)}
+#day-items{flex:1;min-height:0;overflow-y:auto;margin:8px 0 0;padding:0 8px 0 4px;list-style:none}
+#day-items button{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:11px 8px;border-radius:14px;font-size:16px;font-weight:500;line-height:1.35;text-align:start}
+#day-items button::after{inset:0}
+#day-items svg{flex:none;margin-top:0}
+#day-items span{flex:1;overflow-wrap:anywhere}
+#day-items em{flex:none;font-size:14px;font-style:normal;font-weight:400;color:var(--soft)}
+#day-items .yes{color:var(--leaf)}
+#day-items .no{color:var(--red)}
+#day-items p{margin:0;padding:11px 8px;font-size:15px;line-height:1.45;color:var(--soft)}
+@media (max-width:345px){#week-bars button{font-size:13px}#week{padding-left:20px}}
 </style>
 </head>
 <body>
@@ -353,10 +371,10 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     <button id="toggle" title="Başlat (Space)" aria-keyshortcuts="Space">Başlat</button>
     <button id="reset" title="Sıfırla (R)" aria-keyshortcuts="R">Sıfırla</button>
   </div>
-  <button class="progress" id="stats-open" type="button" title="Odak özetini aç" aria-haspopup="dialog">
+  <div class="progress">
     <span id="count" aria-live="polite">Tamamlanan pomodoro: 0</span>
     <span id="dots" aria-hidden="true"></span>
-  </button>
+  </div>
   <div class="foot">
     <div class="presets" id="presets" data-open="false">
       <button id="preset-toggle" type="button" aria-expanded="false" aria-controls="preset-options" title="Çalışma ritmi ve göz molası">
@@ -396,34 +414,24 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     </div>
   </form>
 </div>
-<div class="modal" id="stats-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="stats-title">
-  <div class="card">
-    <div class="stats-head">
-      <h2 id="stats-title">Odak özeti</h2>
-      <div class="range" role="group" aria-label="Gösterilen gün sayısı">
-        <button type="button" data-range="7">7 gün</button>
-        <button type="button" data-range="14">14 gün</button>
-      </div>
-    </div>
-    <dl class="sums">
-      <div><dt>Bugün</dt><dd class="big" id="sum-today"></dd><dd id="sum-goal"></dd></div>
-      <div><dt>Seri</dt><dd class="big" id="sum-streak"></dd><dd>üst üste</dd></div>
-    </dl>
-    <div class="chart">
-      <div id="bars" role="group" aria-label="Günlük odak süreleri"></div>
-      <div id="goal-line"><span>hedef</span></div>
-    </div>
-    <div id="days" aria-hidden="true"></div>
-    <p id="day-detail"></p>
-    <div class="goal">
-      <span>Günlük hedef</span>
-      <div>
-        <button id="goal-less" type="button" aria-label="Hedefi azalt">−</button>
-        <output id="goal-value"></output>
-        <button id="goal-more" type="button" aria-label="Hedefi artır">+</button>
-      </div>
-    </div>
-    <div class="actions"><button id="stats-close" type="button">Kapat</button></div>
+<button id="week-open" type="button" title="Son 7 gün" aria-label="Son 7 günün özeti" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.4l2.9 2.9 5.6-6"/></svg></button>
+<div class="modal" id="week-modal" data-open="false" role="dialog" aria-modal="true" aria-label="Son 7 günün özeti">
+  <div class="glass" id="glass" data-view="week">
+    <section id="week">
+      <header>
+        <h2>Son 7 gün</h2>
+        <button type="button" data-close title="Kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      </header>
+      <div id="week-bars"></div>
+    </section>
+    <section id="day" aria-live="polite">
+      <header>
+        <button type="button" id="day-back" title="7 güne dön" aria-label="7 güne dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <h2><span id="day-name"></span><small id="day-total"></small></h2>
+        <button type="button" data-close title="Kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      </header>
+      <ul id="day-items"></ul>
+    </section>
   </div>
 </div>
 <script>
@@ -503,7 +511,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     try { localStorage.setItem('pomodoro-day', JSON.stringify({ date: day, done })); } catch {}
   }
 
-  // --- Odak geçmişi: { 'YYYY-MM-DD': { m: dakika, n: seans } } ---
+  // --- Odak geçmişi: { 'YYYY-MM-DD': { m: dakika, n: seans, items: [{ t: odak, ok, m }] } } ---
   let past = {};
   function loadPast() {
     try {
@@ -519,8 +527,47 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
   }
   function addPast(minutes) {
     const { m = 0, n = 0 } = past[day] || {};
-    past[day] = { m: m + minutes, n: n + 1 };
+    past[day] = { ...past[day], m: m + minutes, n: n + 1 };
     savePast();
+  }
+
+  // --- Günün odakları: çalışma başlayınca "yapılmadı" yazılır, seans bitince "yapıldı" olur ---
+  let started = null;  // süren seansın odağı: { day, t, fresh }; fresh: listeye bu seansla girdi
+  const sameText = (a, b) => a.trim().toLocaleLowerCase('tr') === b.trim().toLocaleLowerCase('tr');
+  const itemsOf = key => (Array.isArray(past[key]?.items) ? past[key].items : []).filter(i => typeof i?.t === 'string');
+  const findItem = (key, t) => itemsOf(key).find(i => sameText(i.t, t));
+  const inSession = () => mode === 'work' && (endAt !== null || left < sessionTotal());
+
+  // Bu seansla eklenip hiç tamamlanmamış maddeyi geri alır
+  function dropStarted() {
+    const item = started?.fresh && findItem(started.day, started.t);
+    if (item && !item.ok && !item.m) past[started.day].items = itemsOf(started.day).filter(i => i !== item);
+    started = null;
+  }
+  // Süren seansın odağını listeye yazar; metin seans içinde değişirse madde de değişir
+  function noteIntent() {
+    if (!inSession()) return;
+    const t = $('intent').value.trim();
+    if (started && sameText(started.t, t) && started.day === day) return;
+    loadPast();
+    dropStarted();
+    if (t) {
+      const found = findItem(day, t);
+      if (!found) past[day] = { m: 0, n: 0, ...past[day], items: [...itemsOf(day), { t, ok: false, m: 0 }] };
+      started = { day, t, fresh: !found };
+    }
+    savePast();
+  }
+  function finishIntent(minutes) {
+    noteIntent();
+    const item = started && findItem(started.day, started.t);
+    if (item) { item.ok = true; item.m = (item.m || 0) + minutes; savePast(); }
+    started = null;
+  }
+  // Bir dakikadan kısa süren seans yanlışlıkla başlatılmış sayılır, listede iz bırakmaz
+  function abandonIntent() {
+    if (started && sessionTotal() - left < 60) { loadPast(); dropStarted(); savePast(); }
+    started = null;
   }
 
   // Her dakika için bir çubuk: altta soluk izi, üstte yanan kısmı
@@ -1045,6 +1092,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
   }
 
   function setMode(m) {
+    abandonIntent();
     mode = m;
     bonus = 0;
     askSkip(false);
@@ -1104,6 +1152,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
       lastEyeBlock = eyeBlock();  // geçmiş bloklar için devam ederken yeniden hatırlatma
       play(SOUNDS[mode].start);
       askNotify();
+      noteIntent();
     }
     render();
   }
@@ -1215,10 +1264,11 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
         done++;
         saveDay();
         addPast(minutes);
+        finishIntent(minutes);
         setMode(done % CYCLE === 0 ? 'long' : 'short');
       } else setMode('work');
       notifyEnd(ended);
-      drawStats();
+      drawWeek();
     } else {
       // 20-20-20: sayaç durmadan hatırlat; son dakikada mola zaten geliyor
       if (eyeOn && mode === 'work' && eyeBlock() > lastEyeBlock && left > 60) {
@@ -1375,8 +1425,9 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 
   // --- Açılan kartlar ---
   // Açma, kapama, dışarı tıklama ve Escape; klavyeyle açıldıysa odak açan butona döner
-  function makeCard(modal, opener) {
-    const behind = [$('colors'), $('dials'), $('theme'), $('mute'), document.querySelector('main')];
+  // onEscape true dönerse kart açık kalır (içeride bir adım geri gidildi)
+  function makeCard(modal, opener, onEscape = () => false) {
+    const behind = [$('colors'), $('dials'), $('theme'), $('mute'), $('week-open'), document.querySelector('main')];
     let byKeyboard = false, pressedOutside = false;
     const open = keyboard => {
       byKeyboard = keyboard;
@@ -1393,7 +1444,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     // Yalnızca basış da bırakış da dışarıdaysa kapat: alanda yazı seçerken taşan fare kapatmasın
     modal.onpointerdown = e => pressedOutside = e.target === modal;
     modal.onclick = e => { if (pressedOutside && e.target === modal) close(); };
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.dataset.open === 'true' && !onEscape()) close(); });
     return { open, close };
   }
 
@@ -1427,84 +1478,108 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
   };
   $('custom-cancel').onclick = customCard.close;
 
-  // --- Odak özeti ---
-  const GOAL = { step: 25, min: 25, max: 600 };  // dakika
+  // --- 7 günlük özet ---
   const WEEKDAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-  let goal = 100, range = 7, picked = null;  // picked: ayrıntısı gösterilen gün, null ise bugün
-  try {
-    goal = clampInt(localStorage.getItem('pomodoro-goal'), GOAL.min, GOAL.max, goal);
-    if (localStorage.getItem('pomodoro-range') === '14') range = 14;
-  } catch {}
+  const YES = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', NO = '<path d="M7 7l10 10M17 7L7 17"/>', GOING = '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>';
+  let openDay = null;  // ayrıntısı açık olan günün anahtarı
 
-  const duration = m => {
+  const durationParts = m => {
     const h = Math.floor(m / 60), rest = Math.round(m % 60);
-    return [h && h + ' sa', (rest || !h) && rest + ' dk'].filter(Boolean).join(' ');
+    return [h && h + ' sa', (rest || !h) && rest + ' dk'].filter(Boolean);
   };
   const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
 
-  // En az bir seans bitirilen ardışık günler; bugün henüz boşsa seri bozulmuş sayılmaz
-  function streak() {
-    let n = 0;
-    for (let i = past[dateKey(daysAgo(0))]?.n ? 0 : 1; past[dateKey(daysAgo(i))]?.n; i++) n++;
-    return n;
-  }
-
-  function drawStats() {
-    if ($('stats-modal').dataset.open !== 'true') return;
-    const days = Array.from({ length: range }, (_, i) => {
-      const ago = range - 1 - i, date = daysAgo(ago), key = dateKey(date), { m = 0, n = 0 } = past[key] || {};
-      const name = ago === 0 ? 'Bugün' : ago === 1 ? 'Dün' : date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-      return { key, m, n, ago, date, text: `${name} · ${n ? `${duration(m)} · ${n} seans` : 'odak yok'}` };
+  function drawWeek() {
+    if ($('week-modal').dataset.open !== 'true') return;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = daysAgo(6 - i), key = dateKey(date);
+      return { date, key, m: past[key]?.m || 0 };
     });
-    const now = days.at(-1), shown = days.find(d => d.key === picked) || now;
-    const top = Math.max(goal, ...days.map(d => d.m)) * 1.06;
-    $('sum-today').textContent = duration(now.m);
-    $('sum-goal').textContent = now.m >= goal ? 'hedef tamam' : `hedef: %${Math.floor(now.m / goal * 100)}`;
-    $('sum-streak').textContent = streak() + ' gün';
-    // Çubuklar bir kez kurulur, sonra güncellenir: üzerinde gezerken odak ve hover kaybolmasın
-    if ($('bars').children.length !== range) {
-      $('bars').innerHTML = '<button type="button"><i></i></button>'.repeat(range);
-      $('days').innerHTML = '<span></span>'.repeat(range);
+    // En uzun gün rafı doldurur; tek kısa seans dev görünmesin diye ölçek en az 1 saat
+    const top = Math.max(60, ...days.map(d => d.m));
+    if (!$('week-bars').children.length) {
+      $('week-bars').innerHTML = '<button type="button"><span class="time"></span><span class="rail"><i style="height:0"></i></span><span class="name"></span></button>'.repeat(7);
+      $('week-bars').offsetWidth;  // çubuklar sıfırdan yükselsin
     }
     days.forEach((d, i) => {
-      const bar = $('bars').children[i], label = $('days').children[i];
-      bar.setAttribute('aria-label', d.text);
-      bar.firstChild.style.height = d.m ? `max(3px, ${d.m / top * 100}%)` : '0';
-      bar.onmouseenter = bar.onfocus = bar.onclick = () => { picked = d.key; $('day-detail').textContent = d.text; };
-      label.textContent = range === 7 ? WEEKDAYS[d.date.getDay()] : d.ago % 2 ? '' : d.date.getDate();  // 14 günde birer atlar
-      label.classList.toggle('now', d.ago === 0);
+      const b = $('week-bars').children[i], [time, rail, name] = b.children;
+      time.innerHTML = d.m ? durationParts(d.m).map(x => `<span>${x}</span>`).join('') : '–';
+      rail.firstChild.style.height = d.m / top * 100 + '%';
+      name.textContent = WEEKDAYS[d.date.getDay()];
+      b.className = (d.m ? '' : 'none ') + (i === 6 ? 'now' : '');
+      const long = d.date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      b.setAttribute('aria-label', `${long}, ${d.m ? durationParts(d.m).join(' ') : 'odak yok'}`);
+      b.onclick = e => showDay(d.key, long, b, e.detail === 0);
     });
-    $('goal-line').style.bottom = goal / top * 100 + '%';
-    $('day-detail').textContent = shown.text;
-    $('goal-value').textContent = duration(goal);
-    $('goal-less').disabled = goal <= GOAL.min;
-    $('goal-more').disabled = goal >= GOAL.max;
-    document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.range === range));
+    if (openDay) drawDay();
   }
 
-  const statsCard = makeCard($('stats-modal'), $('stats-open'));
-  $('stats-open').onclick = e => {
+  function showDay(key, name, bar, keyboard) {
+    const box = $('glass').getBoundingClientRect(), b = bar.querySelector('.rail').getBoundingClientRect();
+    $('day').style.setProperty('--x', b.left + b.width / 2 - box.left + 'px');
+    $('day').style.setProperty('--y', b.bottom - box.top + 'px');
+    openDay = key;
+    $('day-name').textContent = name;
+    drawDay();
+    $('glass').dataset.view = 'day';
+    if (keyboard) $('day-back').focus();
+  }
+  function hideDay(keyboard) {
+    if (!openDay) return false;
+    const i = [...$('week-bars').children].findIndex((b, k) => dateKey(daysAgo(6 - k)) === openDay);
+    openDay = null;
+    $('glass').dataset.view = 'week';
+    if (keyboard) $('week-bars').children[Math.max(0, i)].focus();
+    return true;
+  }
+
+  function drawDay() {
+    const total = past[openDay]?.m || 0, items = itemsOf(openDay);
+    $('day-total').textContent = total ? durationParts(total).join(' ') + ' çalışıldı' : 'Tamamlanan çalışma yok';
+    const rows = items.map(item => {
+      const going = !item.ok && started?.day === openDay && sameText(started.t, item.t);
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      b.className = going ? '' : item.ok ? 'yes' : 'no';
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${going ? GOING : item.ok ? YES : NO}</svg><span></span><em></em>`;
+      b.children[1].textContent = item.t;
+      b.children[2].textContent = going ? 'sürüyor' : item.m ? durationParts(item.m).join(' ') : '';
+      b.title = item.ok ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle';
+      b.setAttribute('aria-label', `${item.t}, ${going ? 'sürüyor' : item.ok ? 'yapıldı' : 'yapılmadı'}`);
+      b.onclick = e => {
+        item.ok = !item.ok;
+        savePast();
+        drawDay();
+        if (e.detail === 0) $('day-items').children[items.indexOf(item)].firstChild.focus();
+      };
+      li.append(b);
+      return li;
+    });
+    // Odak yazılmadan geçen süre de kaybolmasın
+    const rest = total - items.reduce((sum, i) => sum + (i.m || 0), 0);
+    const note = !items.length ? (total ? 'Bu gün için odak yazılmamış.' : 'Bu gün boş geçmiş.')
+      : rest > 0 ? `Odak yazılmadan: ${durationParts(rest).join(' ')}` : '';
+    if (note) {
+      const li = document.createElement('li'), p = document.createElement('p');
+      p.textContent = note;
+      li.append(p);
+      rows.push(li);
+    }
+    $('day-items').replaceChildren(...rows);
+  }
+
+  const weekCard = makeCard($('week-modal'), $('week-open'), () => hideDay(true));
+  $('week-open').onclick = e => {
     loadPast();
-    picked = null;
-    statsCard.open(e.detail === 0);
-    drawStats();
-    $('stats-close').focus({ focusVisible: e.detail === 0 });
+    openDay = null;
+    $('glass').dataset.view = 'week';
+    $('week-bars').replaceChildren();
+    weekCard.open(e.detail === 0);
+    drawWeek();
+    if (e.detail === 0) $('week-bars').lastChild.focus();
   };
-  $('stats-close').onclick = statsCard.close;
-  $('bars').onmouseleave = () => { picked = null; drawStats(); };
-  document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => {
-    range = +b.dataset.range;
-    picked = null;
-    try { localStorage.setItem('pomodoro-range', range); } catch {}
-    drawStats();
-  });
-  const changeGoal = by => {
-    goal = clampInt(goal + by, GOAL.min, GOAL.max, goal);
-    try { localStorage.setItem('pomodoro-goal', goal); } catch {}
-    drawStats();
-  };
-  $('goal-less').onclick = () => changeGoal(-GOAL.step);
-  $('goal-more').onclick = () => changeGoal(GOAL.step);
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = weekCard.close);
+  $('day-back').onclick = e => hideDay(e.detail === 0);
 
   // --- Odak niyeti ---
   const intent = $('intent');
@@ -1515,9 +1590,10 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
   try { intent.value = localStorage.getItem('pomodoro-intent') || ''; } catch {}
   intent.title = intent.value;
   intent.oninput = saveIntent;
+  intent.onchange = noteIntent;  // seans sürerken yazılan ya da düzeltilen odak
   // Enter ve Escape yazmayı bitirir; ardından Space sayacı başlatabilir
   intent.onkeydown = e => { if (!e.isComposing && (e.key === 'Enter' || e.key === 'Escape')) intent.blur(); };
-  $('intent-clear').onclick = () => { intent.value = ''; saveIntent(); intent.focus(); };
+  $('intent-clear').onclick = () => { intent.value = ''; saveIntent(); noteIntent(); intent.focus(); };
 
   // --- Klavye kısayolları ---
   // Space her zaman sayacı yönetir; odaktaki butona Enter ile basılır

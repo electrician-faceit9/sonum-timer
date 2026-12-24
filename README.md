@@ -23,7 +23,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Koyu ve açık tema**
 - **Sesler:** çalışma, kısa mola ve uzun mola için ayrı başlangıç, bitiş ve duraklatma sesleri. Tek tuşla kapanır. Ses dosyası yok, Web Audio API ile üretilir
 - **20-20-20:** isteğe bağlı, 20 dakikada bir 20 saniye uzağa bakma hatırlatıcısı
-- **Odak özeti:** "Tamamlanan pomodoro" yazısına tıkla; son 7 ya da 14 günün çubukları, günlük hedef ve seri
+- **7 günlük özet:** sol alttaki tik ikonu cam bir panel açar; çubukların boyu o gün çalışılan süreye göre uzar. Bir güne basınca o günün odakları listelenir: yapılanlar yeşil, yapılmayanlar kırmızı. Maddeye basarak işareti değiştirebilirsin
 - **Günlük sayaç:** tamamlanan seansları sayar, yerel saatle gece yarısı sıfırlanır
 - **Sekme ikonu:** kalan süreyi geçerli modun renginde halka olarak gösterir
 - **Masaüstü bildirimi:** sayfaya bakmıyorken süre biterse haber verir. İzin ilk Başlat'ta istenir
@@ -37,7 +37,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 | `Space` | Başlat / duraklat |
 | `R` | Geçerli modu sıfırla |
 | `M` | Sesi kapat / aç |
-| `Esc` | Açık menüyü ya da kartı kapat |
+| `Esc` | Bir adım geri dön, açık menüyü ya da paneli kapat |
 
 ## Kayıtlar
 

@@ -4,7 +4,7 @@
 
 **Canlı kullan:** https://electrician-faceit9.github.io/sonum-timer/
 
-![Dört saat modeli: çentikli, çember, tek ibre ve kum saati](docs/saat-modelleri.png)
+![Beş saat modeli: çentikli, çember, tek ibre, kum saati ve dijital](docs/saat-modelleri.png)
 
 Tek bir HTML dosyası. Kurulum, hesap ya da sunucu gerektirmez.
 
@@ -17,7 +17,7 @@ Yukarıdaki bağlantıyı aç ya da `index.html` dosyasını indirip tarayıcıd
 - **Ritimler:** 25/5, 50/10, 90/20 ve kendi sürelerini girebildiğin Özel ritim
 - **Odak niyeti:** seansa tek satırlık bir hedef yaz; sayaç çalışırken silik bir başlık olarak kalır
 - **+5 dk ve Atla:** seansı uzat ya da sıradakine geç (Atla önce onay sorar). Duraklatınca veya çalışırken fareyle kadrana yaklaşınca belirir
-- **Dört saat modeli:** her dakikası sönen çubuklar, kısalan çember, tek ibre ve kum saati
+- **Beş saat modeli:** her dakikası sönen çubuklar, kısalan çember, tek ibre, kum saati ve içi yukarıdan aşağı sönerek boşalan dijital rakamlar
 - **Kum saati:** 12.096 tanelik hücresel otomata; taneler düşer, yuvarlanır, arada kalan boşluklar zamanla sıkışır
 - **Üç renk paleti:** arduvaz mavisi, mat kiremit, pastel sarı. Mola renkleri seçilen palete uyar
 - **Koyu ve açık tema**

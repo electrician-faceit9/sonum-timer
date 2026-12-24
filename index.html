@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sönüm Timer</title>
-<meta name="description" content="Sönüm Timer, Türkçe çalışma sayacı: hazır ve özel ritimler, dört saat modeli, üç renk paleti, koyu ve açık tema, 20-20-20 göz molası hatırlatıcısı.">
+<meta name="description" content="Sönüm Timer, Türkçe çalışma sayacı: hazır ve özel ritimler, beş saat modeli, üç renk paleti, koyu ve açık tema, 20-20-20 göz molası hatırlatıcısı.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
 <script>
   // Kayıtlı temayı sayfa çizilmeden uygula, açık temada koyu ekran parlamasın
@@ -135,8 +135,8 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 .dial{position:relative;width:min(84vw,400px,100vh - 292px - 7*var(--gap));min-width:200px;aspect-ratio:1;container-type:inline-size}
 .dial .face{fill:var(--surface)}
 /* Yalnızca seçili saat modeli görünür */
-#ticks,#ring,#hand,#sand{display:none}
-:root[data-dial="ticks"] #ticks,:root[data-dial="ring"] #ring,:root[data-dial="hand"] #hand{display:inline}
+#ticks,#ring,#hand,#digits,#sand{display:none}
+:root[data-dial="ticks"] #ticks,:root[data-dial="ring"] #ring,:root[data-dial="hand"] #hand,:root[data-dial="digits"] #digits{display:inline}
 #ring circle{fill:none;stroke:var(--accent);stroke-width:10}
 :root[data-dial="sand"] #sand{display:block}
 #sand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -148,6 +148,12 @@ h1{margin:0;font-size:32px;font-weight:600;line-height:1.05}
 #time{font-size:22cqi;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 #time.wide{font-size:17.5cqi}  /* 100 dakika ve üstü: üç haneli dakika çubuklara değmesin */
 #label,#count{color:var(--text-muted)}
+/* Dijital: süreyi parçalı rakamlar gösterir; asıl yazı ekran okuyucu için görünmez kalır */
+:root[data-dial="digits"] #time{opacity:0}
+:root[data-dial="digits"] #label{position:absolute;top:65.5%}
+#digits polygon{fill:var(--text);fill-opacity:.05;stroke:none}
+#digits .on{fill:url(#drain);fill-opacity:1;stroke:color-mix(in srgb,var(--accent) 55%,var(--text));stroke-width:1.1;stroke-linejoin:round}
+#drain stop{stop-color:var(--accent)}
 #count{margin:0}
 /* Günlük sayaç ve döngü noktaları */
 .progress{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px}
@@ -201,6 +207,7 @@ button:active::after{opacity:.18}
 /* Ses butonu: saat modeli ikonunun solunda; bir menü üstüne açılınca çekilir */
 #mute{position:absolute;z-index:9;top:12px;right:108px;width:44px;min-height:44px;padding:0;border-color:transparent;color:var(--text-muted);display:grid;place-items:center;transition:opacity .3s,transform 100ms ease}
 body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
+@media (max-width:345px){body:has(.dials[data-open="true"]) .colors{opacity:0;pointer-events:none}}
 @media (max-width:345px){body:has(.colors[data-open="true"]) #mute{opacity:0;pointer-events:none}}
 /* Kayan menüler: renk seçici sağa, saat modeli seçici (aynası) sola açılır */
 .colors,.dials{--slide:cubic-bezier(.22,1,.36,1);position:absolute;z-index:10;top:12px;width:44px;height:44px;transition:opacity .5s}
@@ -210,7 +217,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 .colors::before{left:0}
 .dials::before{right:0}
 .colors[data-open="true"]::before{width:180px;opacity:1}
-.dials[data-open="true"]::before{width:224px;opacity:1}
+.dials[data-open="true"]::before{width:268px;opacity:1}
 :is(.colors,.dials) button{width:44px;min-height:44px;padding:0;border-color:transparent;background:none;display:grid;place-items:center}
 #color-toggle,#dial-toggle{position:relative;z-index:2;color:var(--text-muted)}  /* tema ikonuyla aynı renk */
 #color-toggle circle{fill:currentColor;stroke:none}
@@ -222,14 +229,15 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 /* Kapalı: seçenekler ana butonun tam altında; görünürlük kayma bitince kapanır */
 :is(.color-options,.dial-options) button{position:absolute;top:0;left:0;z-index:1;transform:translateX(0) scale(.6);opacity:0;pointer-events:none;visibility:hidden;transition:transform 320ms var(--slide) var(--wait),opacity 220ms ease var(--wait),visibility 0s var(--hide)}
 .colors{--hide:400ms}
-.dials{--hide:440ms}
+.dials{--hide:480ms}
 .color-options button:nth-child(1){--wait:80ms}
 .color-options button:nth-child(2){--wait:40ms}
 .color-options button:nth-child(3){--wait:0ms}
-.dial-options button:nth-child(1){--wait:120ms}
-.dial-options button:nth-child(2){--wait:80ms}
-.dial-options button:nth-child(3){--wait:40ms}
-.dial-options button:nth-child(4){--wait:0ms}
+.dial-options button:nth-child(1){--wait:160ms}
+.dial-options button:nth-child(2){--wait:120ms}
+.dial-options button:nth-child(3){--wait:80ms}
+.dial-options button:nth-child(4){--wait:40ms}
+.dial-options button:nth-child(5){--wait:0ms}
 [data-open="true"] :is(.color-options,.dial-options) button{opacity:1;pointer-events:auto;visibility:visible;transition:transform 320ms var(--slide) var(--wait),opacity 220ms ease var(--wait),visibility 0s}
 .colors[data-open="true"] .color-options button:nth-child(1){--wait:0ms;transform:translateX(46px) scale(1)}
 .colors[data-open="true"] .color-options button:nth-child(2){--wait:40ms;transform:translateX(90px) scale(1)}
@@ -238,14 +246,16 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
 .dials[data-open="true"] .dial-options button:nth-child(2){--wait:40ms;transform:translateX(-90px) scale(1)}
 .dials[data-open="true"] .dial-options button:nth-child(3){--wait:80ms;transform:translateX(-134px) scale(1)}
 .dials[data-open="true"] .dial-options button:nth-child(4){--wait:120ms;transform:translateX(-178px) scale(1)}
-/* Çok dar ekran: dört model palet ikonuna binmeden sığsın */
-@media (max-width:345px){
-  .dials[data-open="true"]::before{width:186px}
+.dials[data-open="true"] .dial-options button:nth-child(5){--wait:160ms;transform:translateX(-222px) scale(1)}
+/* Telefon: beş model palet ikonuna binmeden sığsın */
+@media (max-width:395px){
+  .dials[data-open="true"]::before{width:222px}
   .dials .dial-options button{left:4px;width:36px}
   .dials[data-open="true"] .dial-options button:nth-child(1){transform:translateX(-38px) scale(1)}
   .dials[data-open="true"] .dial-options button:nth-child(2){transform:translateX(-74px) scale(1)}
   .dials[data-open="true"] .dial-options button:nth-child(3){transform:translateX(-110px) scale(1)}
   .dials[data-open="true"] .dial-options button:nth-child(4){transform:translateX(-146px) scale(1)}
+  .dials[data-open="true"] .dial-options button:nth-child(5){transform:translateX(-182px) scale(1)}
 }
 .color-options button:active i,.dial-options button:active svg{scale:.9}  /* yer değiştirme transform'u bozulmasın diye içi küçülür */
 /* Sayaç çalışırken: mod ve ritim butonları kaybolur, alttakiler saydamlaşır */
@@ -333,6 +343,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     <button data-dial-choice="ring" type="button" title="Çember kadran" aria-label="Çember kadran"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="3"/></svg></button>
     <button data-dial-choice="hand" type="button" title="Tek ibre" aria-label="Tek ibre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12V6.5"/></svg></button>
     <button data-dial-choice="sand" type="button" title="Kum saati" aria-label="Kum saati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3v3.5c0 2.6 4 3.3 4 5.5s-4 2.9-4 5.5V21M16 3v3.5c0 2.6-4 3.3-4 5.5s4 2.9 4 5.5V21"/></svg></button>
+    <button data-dial-choice="digits" type="button" title="Dijital" aria-label="Dijital"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M8 12h8M8 20h8M6.5 5.8v4.4M17.5 5.8v4.4M6.5 13.8v4.4M17.5 13.8v4.4"/></svg></button>
   </div>
 </div>
 <button id="mute" type="button" aria-keyshortcuts="M"></button>
@@ -361,6 +372,8 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
         <line x1="100" y1="11" x2="100" y2="17" stroke-width="2" opacity=".45"/>
         <line id="hand-needle" x1="100" y1="7" x2="100" y2="25" stroke="var(--accent)" stroke-width="5"/>
       </g>
+      <linearGradient id="drain" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-18" y2="0"><stop offset="0" stop-opacity=".08"/><stop offset="1"/></linearGradient>
+      <g id="digits"></g>
     </svg>
     <canvas id="sand" aria-hidden="true"></canvas>
     <div><span id="time" role="timer">25:00</span><span id="label">Hazır</span></div>
@@ -596,8 +609,52 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
     hand(progress) {
       $('hand-needle').setAttribute('transform', `rotate(${progress * 360} 100 100)`);
     },
-    sand: drawSand
+    sand: drawSand,
+    digits: drawDigits
   };
+
+  // --- Dijital model: yedi parçalı rakamların içi yukarıdan aşağı sönerek boşalır ---
+  // Bir rakam 32 × 62 birim; w: parça kalınlığı, a: parçalar arası boşluk payı
+  const DIGIT = { width: 32, height: 62, step: 39, colon: 14, fade: 18 };
+  const SEGMENTS = (() => {
+    const { width: W, height: H } = DIGIT, w = 8, h = w / 2, a = .9, m = H / 2;
+    const flat = y => [[h + a, y], [w + a, y - h], [W - w - a, y - h], [W - h - a, y], [W - w - a, y + h], [w + a, y + h]];
+    const tall = (x, from, to) => [[x, from + a], [x + h, from + h + a], [x + h, to - h - a], [x, to - a], [x - h, to - h - a], [x - h, from + h + a]];
+    // Sıra: üst, sağ üst, sağ alt, alt, sol alt, sol üst, orta
+    return [flat(h), tall(W - h, h, m), tall(W - h, m, H - h), flat(H - h), tall(h, m, H - h), tall(h, h, m), flat(m)];
+  })();
+  const GLYPHS = ['012345', '12', '01346', '01236', '1256', '02356', '023456', '012', '0123456', '012356'];
+  let shownDigits = '', shownLevel = '';
+
+  function drawDigits(progress) {
+    const box = $('digits'), text = $('time').textContent;
+    if (text.length !== shownDigits.length) {  // hane sayısı değişti (100 dakika ve üstü): baştan kur
+      let x = 0;
+      const poly = (points, dx, dy = 0) => `<polygon points="${points.map(([px, py]) => (px + dx).toFixed(2) + ',' + (py + dy).toFixed(2)).join(' ')}"/>`;
+      const dot = [[-4, -4], [4, -4], [4, 4], [-4, 4]];
+      box.innerHTML = [...text].map(c => {
+        const colon = c === ':', at = x;
+        x += colon ? DIGIT.colon : DIGIT.step;
+        // İki nokta, soldaki rakamın sağ boşluğuyla birlikte ortalanır
+        return `<g>${colon ? [20, 42].map(y => poly(dot, at + 3.5, y).replace('/>', ' class="on"/>')).join('') : SEGMENTS.map(p => poly(p, at)).join('')}</g>`;
+      }).join('');
+      const width = x - (DIGIT.step - DIGIT.width), scale = Math.min(1, 158 / width);
+      box.setAttribute('transform', `translate(${100 - width * scale / 2} ${88 - DIGIT.height * scale / 2}) scale(${scale})`);
+      shownDigits = '';
+    }
+    if (text !== shownDigits) {
+      [...text].forEach((c, i) => {
+        if (c !== ':' && c !== shownDigits[i]) [...box.children[i].children].forEach((seg, k) => seg.classList.toggle('on', GLYPHS[c].includes(k)));
+      });
+      shownDigits = text;
+    }
+    // Sönme bandı rakamların hemen üstünden başlar, en altına inince içleri tamamen boştur
+    const level = (progress * (DIGIT.height + DIGIT.fade)).toFixed(2);
+    if (level === shownLevel) return;
+    shownLevel = level;
+    $('drain').setAttribute('y1', level - DIGIT.fade);
+    $('drain').setAttribute('y2', level);
+  }
 
   // --- Kum modeli: hücresel otomata ---
   // Her hücre bir kum tanesidir: 0 boş, 1 yerleşmiş, 2 gevşek (altındaki boşluğa köprü kurmuş), 3 duvar
@@ -1364,7 +1421,7 @@ body:has(.dials[data-open="true"]) #mute{opacity:0;pointer-events:none}
   setColor(COLOR_NAMES[savedColor] ? savedColor : 'terra');
 
   // --- Saat modeli ---
-  const DIAL_NAMES = { ticks: 'Çentikli', ring: 'Çember', hand: 'Tek ibre', sand: 'Kum saati' };
+  const DIAL_NAMES = { ticks: 'Çentikli', ring: 'Çember', hand: 'Tek ibre', sand: 'Kum saati', digits: 'Dijital' };
   const dialButtons = document.querySelectorAll('[data-dial-choice]');
   const setDialOpen = slideMenu($('dials'), $('dial-toggle'), $('dial-options'));
 
